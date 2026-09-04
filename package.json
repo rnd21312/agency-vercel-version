@@ -7,34 +7,64 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:reset": "node -e \"require('fs').rmSync(process.env.PGLITE_DIR||'./.pglite',{recursive:true,force:true})\" && npm run db:migrate",
+    "db:create-owner": "tsx scripts/create-owner.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@auth/drizzle-adapter": "^1.11.3",
+    "@electric-sql/pglite": "^0.5.8",
+    "@node-rs/argon2": "^2.2.0",
     "@radix-ui/react-dialog": "latest",
     "@radix-ui/react-dropdown-menu": "latest",
     "@radix-ui/react-slot": "latest",
     "class-variance-authority": "latest",
     "clsx": "latest",
+    "drizzle-orm": "^0.45.2",
     "gsap": "latest",
     "lucide-react": "latest",
+    "nanoid": "^6.0.1",
     "next": "latest",
+    "next-auth": "^5.0.0-beta.32",
     "next-themes": "latest",
+    "pg": "^8.23.0",
     "react": "latest",
     "react-dom": "latest",
     "recharts": "latest",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.4",
     "tailwind-merge": "latest",
     "zod": "latest"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@eslint/eslintrc": "latest",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "latest",
     "@types/node": "latest",
+    "@types/pg": "^8.23.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "@vitest/coverage-v8": "^5.0.0",
+    "dotenv": "^17.4.2",
+    "drizzle-kit": "^0.31.10",
     "eslint": "latest",
     "eslint-config-next": "latest",
     "tailwindcss": "latest",
-    "typescript": "latest"
+    "tsx": "^4.23.13",
+    "typescript": "latest",
+    "vitest": "^5.0.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "unrs-resolver@1.12.2": true
   }
 }
-
