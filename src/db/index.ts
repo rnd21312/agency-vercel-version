@@ -44,7 +44,10 @@ function create(): Database {
     return drizzlePg(pool, { schema });
   }
 
-  const client = new PGlite(env.PGLITE_DIR);
+  // `memory://` gives each test worker its own isolated in-process database,
+  // so parallel suites never contend over one data directory.
+  const client =
+    env.PGLITE_DIR === "memory://" ? new PGlite() : new PGlite(env.PGLITE_DIR);
   return drizzlePglite(client, { schema }) as unknown as Database;
 }
 
