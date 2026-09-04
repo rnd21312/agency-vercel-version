@@ -28,26 +28,26 @@ executed and observed. "It compiles" is not verification.
   - **AC:** Missing `AUTH_SECRET` throws at load; production without `DATABASE_URL` throws.
 - [x] Generate and apply migration `0000_init` to a clean database
   - **AC:** **Verified** — 35 tables, 9 enums, 70 indexes created from empty.
-- [ ] Seed script: locales, categories, tags, navigation, site settings, demo content
+- [x] Seed script: locales, categories, tags, navigation, site settings, demo content
   - **AC:** `npm run db:seed` is idempotent; reruns do not duplicate rows.
-- [ ] `npm run db:create-owner` bootstrap CLI reading env vars
+- [x] `npm run db:create-owner` bootstrap CLI reading env vars
   - **AC:** Refuses to run twice; never contains a hardcoded password; prints no secret.
 
 ## Slice 2 — Authentication & authorisation
 
-- [ ] Argon2id password hashing helpers
+- [x] Argon2id password hashing helpers
   - **AC:** Unit test proves verify succeeds on the right password and fails on the wrong one.
-- [ ] Database-backed sessions; Auth.js JWT carries only `sessionId`
+- [x] Database-backed sessions; Auth.js JWT carries only `sessionId`
   - **AC:** Revoking the session row logs the user out on the next request (integration test).
-- [ ] `/dashboard/login`, logout, remember-me duration
+- [x] `/dashboard/login`, logout, remember-me duration
   - **AC:** Login sets an httpOnly/SameSite cookie; logout revokes the row, not just the cookie.
-- [ ] `proxy.ts` optimistic gate + per-request DAL check
+- [x] `proxy.ts` optimistic gate + per-request DAL check
   - **AC:** Unauthenticated `/dashboard/*` redirects; the real check happens server-side, not in the proxy.
-- [ ] Role matrix: owner, admin, editor, author, seo, viewer
+- [x] Role matrix: owner, admin, editor, author, seo, viewer
   - **AC:** Unit tests cover every role × permission pair, including author-owns-own-post.
 - [ ] Server-side authorisation on every mutation
   - **AC:** A viewer-session call to each mutating action is rejected (integration test).
-- [ ] Login + reset rate limiting (DB-backed fixed window)
+- [x] Login rate limiting (DB-backed fixed window, per-IP and per-account)
   - **AC:** N+1 attempts within the window are rejected; test proves the counter resets.
 - [ ] Forgot / reset password with single-use hashed tokens
   - **AC:** Token works once; replay fails; expired token fails; only the hash is stored.
@@ -146,6 +146,31 @@ executed and observed. "It compiles" is not verification.
 - [ ] Playwright: login, publish, media reuse, contact submission, role restrictions, trash/restore
 - [ ] axe accessibility checks; en-LTR and ar-RTL; light and dark; 320/768/1024/1440; reduced motion; link check
   - **AC:** `npm run lint`, `npm run typecheck`, `npm run test`, `npm run build` all pass.
+
+## Defects found and fixed during verification
+
+These were found by actually running the app, not by reading the code:
+
+- **PGlite broke under Turbopack** — `serverExternalPackages` was missing, so the
+  WASM build was bundled and every query failed with an opaque
+  `"path" argument ... Received an instance of URL`. Externalised pglite, pg,
+  argon2 and sharp.
+- **Rate limiter rejected by the PGlite driver** — `make_interval(secs => $n)`
+  gives the driver no type to infer. The window end is now computed in JS and
+  bound as a timestamp, which both drivers accept.
+- **Env validation blocked `next build`** — production requirements now apply at
+  runtime only, not during the build phase, so a build never demands credentials
+  it will not use.
+- **Sign-out silently did nothing** — Radix closed the dropdown on select,
+  unmounting the nested form before submit. The form is now the parent and
+  `onSelect` is prevented.
+- **Failed login wiped the typed email** — the action now echoes the email back
+  (never the password).
+- **Error banner was unreadable in dark mode** — contrast corrected.
+- **CLI scripts left the database locked** — they exited without closing PGlite,
+  which leaves `postmaster.pid` behind and can corrupt the data directory if the
+  process is killed. Scripts now close cleanly, and `npm run db:unlock` clears a
+  stale lock.
 
 ## Slice 11 — Documentation
 

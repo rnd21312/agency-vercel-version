@@ -13,10 +13,11 @@
  * to quietly mint a second privileged account.
  */
 import "dotenv/config";
+import "./preflight-guard";
 import { randomBytes } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 
-import { db } from "../src/db";
+import { closeDatabase, db } from "../src/db";
 import { users } from "../src/db/schema";
 import { hashPassword } from "../src/lib/auth/password";
 import { recordAudit } from "../src/lib/audit";
@@ -98,10 +99,14 @@ async function main() {
     console.log("\n  ^ Shown once and never stored in plain text. Save it now.");
   }
   console.log("\nSign in at /dashboard/login, then remove OWNER_PASSWORD from .env.\n");
-  process.exit(0);
+  await closeDatabase();
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch(async (error) => {
+    console.error(error);
+    // Release the lock even on failure, otherwise the next run is blocked.
+    await closeDatabase().catch(() => {});
+    process.exit(1);
+  });

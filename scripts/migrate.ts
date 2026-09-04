@@ -4,6 +4,7 @@
  * that runs in production.
  */
 import "dotenv/config";
+import "./preflight-guard";
 import { migrate as migratePg } from "drizzle-orm/node-postgres/migrator";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
 import { drizzle as drizzlePg } from "drizzle-orm/node-postgres";

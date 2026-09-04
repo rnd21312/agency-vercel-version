@@ -68,7 +68,12 @@ function load(): Env {
   }
   const env = parsed.data;
 
-  if (env.NODE_ENV === "production") {
+  // `next build` runs with NODE_ENV=production but has no need for a live
+  // database, bucket or mail relay. Enforce the production requirements at
+  // runtime only, so a build never demands credentials it will not use.
+  const isBuildPhase = process.env.NEXT_PHASE === "phase-production-build";
+
+  if (env.NODE_ENV === "production" && !isBuildPhase) {
     if (!env.DATABASE_URL) {
       throw new Error("DATABASE_URL is required in production (PGlite is a local-only fallback).");
     }

@@ -11,11 +11,12 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --conditions=react-server scripts/migrate.ts",
     "db:seed": "tsx --conditions=react-server scripts/seed.ts",
-    "db:reset": "node -e \"require('fs').rmSync(process.env.PGLITE_DIR||'./.pglite',{recursive:true,force:true})\" && npm run db:migrate",
+    "db:reset": "tsx --conditions=react-server scripts/reset.ts && npm run db:migrate",
     "db:create-owner": "tsx --conditions=react-server scripts/create-owner.ts",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:unlock": "tsx --conditions=react-server scripts/unlock.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

@@ -19,37 +19,42 @@ export type RateLimitResult = {
  * check and the increment atomically, so two concurrent requests cannot both
  * observe the same pre-increment count and slip past the limit.
  *
- * ponytail: fixed window in Postgres, not a sliding log. It admits a burst at a
- * window boundary (up to 2x the limit across two adjacent windows), which is an
+ * The window end is computed in JavaScript and bound as a timestamp rather than
+ * built with `make_interval(secs => $n)`: the PGlite driver cannot infer a type
+ * for a bare numeric parameter in that position and rejects the statement.
+ * Binding a Date works identically on both drivers. Expiry *comparisons* still
+ * use the database clock, which is what matters for correctness across nodes.
+ *
+ * ponytail: fixed window, not a sliding log. It admits a burst at a window
+ * boundary (up to 2x the limit across two adjacent windows), which is an
  * accepted trade for login and form abuse. Move to a sliding window in Redis if
- * this ever fronts something that needs precise pacing.
+ * this ever fronts something needing precise pacing.
  */
 export async function consumeRateLimit(
   key: string,
   limit: number,
   windowSeconds: number,
 ): Promise<RateLimitResult> {
-  const rows = await db.execute<{ count: number; expires_at: Date }>(sql`
+  const windowEnd = new Date(Date.now() + windowSeconds * 1000);
+
+  const result = await db.execute<{ count: number; expires_at: string | Date }>(sql`
     insert into ${rateLimits} (key, count, expires_at)
-    values (${key}, 1, now() + make_interval(secs => ${windowSeconds}))
+    values (${key}, 1, ${windowEnd})
     on conflict (key) do update set
       count = case
         when ${rateLimits.expiresAt} <= now() then 1
         else ${rateLimits.count} + 1
       end,
       expires_at = case
-        when ${rateLimits.expiresAt} <= now()
-          then now() + make_interval(secs => ${windowSeconds})
+        when ${rateLimits.expiresAt} <= now() then ${windowEnd}
         else ${rateLimits.expiresAt}
       end
     returning count, expires_at
   `);
 
-  const row = (rows as unknown as { rows?: { count: number; expires_at: Date }[] }).rows?.[0] ??
-    (rows as unknown as { count: number; expires_at: Date }[])[0];
-
+  const row = unwrapRow<{ count: number; expires_at: string | Date }>(result);
   const count = Number(row?.count ?? 1);
-  const expiresAt = row?.expires_at ? new Date(row.expires_at) : new Date(Date.now() + windowSeconds * 1000);
+  const expiresAt = row?.expires_at ? new Date(row.expires_at) : windowEnd;
   const retryAfter = Math.max(0, Math.ceil((expiresAt.getTime() - Date.now()) / 1000));
 
   return {
@@ -57,6 +62,15 @@ export async function consumeRateLimit(
     remaining: Math.max(0, limit - count),
     retryAfter,
   };
+}
+
+/**
+ * node-postgres returns `{ rows }`; the PGlite driver returns the array
+ * directly. Normalise so callers do not care which driver is configured.
+ */
+function unwrapRow<T>(result: unknown): T | undefined {
+  if (Array.isArray(result)) return result[0] as T | undefined;
+  return (result as { rows?: T[] })?.rows?.[0];
 }
 
 /** Clears a counter early, e.g. after a successful login. */
