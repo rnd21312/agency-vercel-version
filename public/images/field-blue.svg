@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
+  <rect width="1600" height="1200" fill="#D8E0F2"/>
+  <path d="M0 150h1600M0 450h1600M0 750h1600M0 1050h1600M200 0v1200M600 0v1200M1000 0v1200M1400 0v1200" stroke="#17141B" stroke-width="2" opacity=".24"/>
+  <ellipse cx="810" cy="610" rx="480" ry="360" fill="#927FFF"/>
+  <ellipse cx="810" cy="610" rx="275" ry="205" fill="#D7F45B"/>
+  <text x="80" y="1120" fill="#17141B" font-family="Arial" font-size="62">SYSTEMS IN ORBIT</text>
+</svg>

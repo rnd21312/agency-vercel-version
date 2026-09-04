@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
+  <rect width="1600" height="1200" fill="#D7F45B"/>
+  <path d="M200 980 800 130l600 850z" fill="#F3F0E8" stroke="#121116" stroke-width="4"/>
+  <circle cx="800" cy="610" r="220" fill="#FF5A36"/>
+  <path d="M800 390v440M580 610h440" stroke="#121116" stroke-width="4"/>
+  <text x="70" y="100" fill="#121116" font-family="Arial" font-size="42">CARE / SIGNAL / GROWTH</text>
+</svg>
