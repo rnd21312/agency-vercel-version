@@ -24,7 +24,7 @@ export function ShareActions({
   title: string;
   locale: Locale;
 }) {
-  const t = getDictionary(locale).social;
+  const t = getDictionary(locale).share;
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
 

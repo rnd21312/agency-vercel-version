@@ -62,8 +62,6 @@ export type ExploreTile = {
   featured: boolean;
   publishedAt: Date | null;
   viewCount: number;
-  likeCount: number;
-  commentCount: number;
   explorePriority: number;
   cover: {
     url: string;
@@ -235,8 +233,6 @@ export async function listExploreProjects(filters: ExploreFilters): Promise<Page
       year: projects.year,
       publishedAt: projects.publishedAt,
       viewCount: projects.viewCount,
-      likeCount: projects.likeCount,
-      commentCount: projects.commentCount,
       explorePriority: projects.explorePriority,
       title: projectTranslations.title,
       summary: projectTranslations.summary,
@@ -282,8 +278,6 @@ export async function listExploreProjects(filters: ExploreFilters): Promise<Page
         featured: r.featured,
         publishedAt: r.publishedAt,
         viewCount: r.viewCount,
-        likeCount: r.likeCount,
-        commentCount: r.commentCount,
         explorePriority: r.explorePriority,
         cover: r.coverUrl
           ? {

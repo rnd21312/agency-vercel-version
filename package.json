@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:unlock": "tsx --conditions=react-server scripts/unlock.ts"
+    "db:unlock": "tsx --conditions=react-server scripts/unlock.ts",
+    "media:fetch": "tsx scripts/fetch-seed-media.ts",
+    "db:setup": "npm run db:reset && npm run db:create-owner && npm run db:seed"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

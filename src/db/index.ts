@@ -7,10 +7,10 @@ import { Pool } from "pg";
 
 import { env } from "@/lib/env";
 import * as coreSchema from "./schema";
-import * as socialSchema from "./schema-social";
+import * as discoverySchema from "./schema-discovery";
 
 /** Combined schema so relational queries can traverse editorial and social tables. */
-const schema = { ...coreSchema, ...socialSchema };
+const schema = { ...coreSchema, ...discoverySchema };
 
 /**
  * One database client for two drivers.
@@ -32,6 +32,7 @@ declare global {
   var __nawaDb: Database | undefined;
   var __nawaPool: Pool | undefined;
   var __nawaPglite: PGlite | undefined;
+  var __nawaShutdownBound: boolean | undefined;
 }
 
 function create(): Database {
@@ -56,8 +57,49 @@ function create(): Database {
   return drizzlePglite(client, { schema }) as unknown as Database;
 }
 
-export const db: Database = globalThis.__nawaDb ?? create();
-if (env.NODE_ENV !== "production") globalThis.__nawaDb = db;
+/**
+ * Close PGlite when the process is asked to stop.
+ *
+ * PGlite persists to a data directory and its WASM build does not replay a
+ * write-ahead log on the next open, so an unclean exit can leave the directory
+ * unreadable. Handling the catchable signals covers Ctrl+C and a normal
+ * `preview_stop`. A hard kill (SIGKILL / `taskkill /F`) cannot be trapped, so
+ * `npm run db:setup` exists to rebuild the local database in one step.
+ */
+function registerShutdown() {
+  if (globalThis.__nawaShutdownBound) return;
+  globalThis.__nawaShutdownBound = true;
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => {
+      void closeDatabase().finally(() => process.exit(0));
+    });
+  }
+}
+
+/**
+ * Lazily constructed so that merely importing this module never opens a
+ * connection. `next build` collects page data by importing every route; with an
+ * eager client that alone spun up PGlite in each build worker, which then
+ * fought over the single-writer data directory. Nothing connects until a query
+ * is actually issued.
+ */
+function resolveDb(): Database {
+  const existing = globalThis.__nawaDb ?? create();
+  globalThis.__nawaDb = existing;
+  registerShutdown();
+  return existing;
+}
+
+export const db: Database = new Proxy({} as Database, {
+  get(_target, property) {
+    const real = resolveDb() as unknown as Record<string | symbol, unknown>;
+    const value = Reflect.get(real, property);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+  has(_target, property) {
+    return Reflect.has(resolveDb() as unknown as object, property);
+  },
+});
 
 /**
  * Releases the underlying connection or data directory.
@@ -81,4 +123,4 @@ export async function closeDatabase(): Promise<void> {
 
 export { schema };
 export * from "./schema";
-export * from "./schema-social";
+export * from "./schema-discovery";

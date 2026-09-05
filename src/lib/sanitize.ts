@@ -3,17 +3,14 @@ import sanitizeHtml from "sanitize-html";
 /**
  * HTML sanitisation for anything that ends up inside `dangerouslySetInnerHTML`.
  *
- * Two profiles, because the two content sources deserve different trust:
+ * One profile, for staff-authored editorial content:
  *
  * - `sanitizeRichText` for staff-authored editorial content. Generous, but
  *   still an allowlist: no `<script>`, no event handlers, no `javascript:`.
  *   Editors are trusted, but an editor account can be compromised, and a stored
  *   XSS in a CMS is the classic path from one hijacked login to every visitor.
  *
- * - `sanitizeComment` for visitor-submitted text. Deliberately tiny: basic
- *   emphasis and links only, with `rel="ugc nofollow noopener"` forced onto
- *   every link so comments cannot be used to pass link equity or to open a
- *   tab-nabbing window.
+ * The public site has no user-generated content, so there is only one profile.
  */
 
 const SAFE_PROTOCOLS = ["http", "https", "mailto", "tel"];
@@ -63,24 +60,6 @@ const richTextOptions: sanitizeHtml.IOptions = {
   },
 };
 
-const commentOptions: sanitizeHtml.IOptions = {
-  allowedTags: ["p", "br", "strong", "em", "code", "a", "blockquote", "ul", "ol", "li"],
-  allowedAttributes: { a: ["href", "title"] },
-  allowedSchemes: SAFE_PROTOCOLS,
-  allowProtocolRelative: false,
-  transformTags: {
-    a: (tagName, attribs) => ({
-      tagName,
-      attribs: {
-        href: attribs.href ?? "",
-        target: "_blank",
-        // Visitor links are user-generated content: never vouch for them.
-        rel: "ugc nofollow noopener noreferrer",
-      },
-    }),
-  },
-};
-
 function mergeRel(existing: string | undefined, required: string[]): string {
   const parts = new Set((existing ?? "").split(/\s+/).filter(Boolean));
   for (const value of required) parts.add(value);
@@ -89,10 +68,6 @@ function mergeRel(existing: string | undefined, required: string[]): string {
 
 export function sanitizeRichText(html: string): string {
   return sanitizeHtml(html, richTextOptions);
-}
-
-export function sanitizeComment(html: string): string {
-  return sanitizeHtml(html, commentOptions);
 }
 
 /** Strips every tag. Used for excerpts, meta descriptions and search indexing. */

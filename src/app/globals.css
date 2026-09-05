@@ -24,6 +24,10 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+  /* Text colours for filled brand/accent surfaces. A dark band stays dark in
+     BOTH themes, so its text must not follow --ink (which inverts). */
+  --color-on-brand: var(--on-brand);
+  --color-on-accent: var(--on-accent);
 
   /* Legacy aliases: existing components referenced these names. */
   --color-signal: var(--accent);
@@ -85,6 +89,12 @@
   box-sizing: border-box;
 }
 
+/* Arabic pages lead with the Arabic face so Latin fragments inside Arabic text
+   (client names, URLs) still fall back to Inter rather than a system default. */
+html[dir="rtl"] body {
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+
 html {
   scroll-behavior: smooth;
   background: var(--canvas);
@@ -96,7 +106,8 @@ body {
   margin: 0;
   background: var(--canvas);
   color: var(--ink);
-  font-family: Arial, "Noto Sans Arabic", sans-serif;
+  /* Latin first; the Arabic face covers Arabic ranges via its own unicode-range. */
+  font-family: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
   text-rendering: optimizeLegibility;
   /* Guards against a single long unbroken Arabic or URL string forcing
      horizontal scroll on 320px screens. */
@@ -210,7 +221,7 @@ video {
   text-transform: uppercase;
 }
 
-[dir="rtl"] .eyebrow {
+html[dir="rtl"] .eyebrow {
   letter-spacing: 0;
   text-transform: none;
 }
@@ -223,7 +234,7 @@ video {
 }
 
 /* Arabic needs more leading and no negative tracking to stay legible. */
-[dir="rtl"] .display {
+html[dir="rtl"] .display {
   line-height: 1.25;
   letter-spacing: 0;
   font-weight: 700;
@@ -236,12 +247,12 @@ video {
   font-weight: 600;
 }
 
-[dir="rtl"] .section-title {
+html[dir="rtl"] .section-title {
   line-height: 1.35;
   letter-spacing: 0;
 }
 
-[dir="rtl"] .prose-body {
+html[dir="rtl"] .prose-body {
   line-height: 1.95;
 }
 
@@ -271,7 +282,7 @@ video {
   }
 }
 
-[dir="rtl"] .marquee-track {
+html[dir="rtl"] .marquee-track {
   animation-direction: reverse;
 }
 

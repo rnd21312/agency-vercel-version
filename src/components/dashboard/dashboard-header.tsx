@@ -58,7 +58,7 @@ export function DashboardHeader({
             <div className="relative h-full">
               <Dialog.Close
                 aria-label="Close navigation"
-                className="absolute end-3 top-4 z-10 grid size-9 place-items-center rounded-lg text-white/70 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                className="absolute end-3 top-4 z-10 grid size-9 place-items-center rounded-lg text-on-brand/70 hover:bg-on-brand/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <X className="size-5" aria-hidden />
               </Dialog.Close>
@@ -83,7 +83,7 @@ export function DashboardHeader({
             >
               <span
                 aria-hidden
-                className="grid size-8 place-items-center rounded-full bg-mist text-xs font-bold text-[#121116]"
+                className="grid size-8 place-items-center rounded-full bg-accent-soft text-xs font-bold text-ink"
               >
                 {initials(user.name)}
               </span>

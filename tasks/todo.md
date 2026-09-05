@@ -238,7 +238,16 @@ These were found by actually running the app, not by reading the code:
 - [ ] Like / save / comment UI with optimistic updates and auth-preserving sign-in dialog
 - [ ] Desktop modal presentation with Explore scroll restoration
 
-## B2.6 Visitor accounts — PARTIAL
+## B2.6 Visitor accounts — REMOVED BY REQUEST
+
+The public site has no reader accounts and no comments. `visitor_users`,
+`visitor_sessions`, `visitor_tokens`, `project_likes`, `project_bookmarks`,
+`comments` and `comment_reports` were dropped from the schema, and the
+`0001` migration was regenerated (it had never been deployed) so those tables
+never ship. Sharing still works without an account; the only public metric is a
+deduplicated view count that stores nothing identifying.
+
+## B2.6b Superseded — original visitor plan
 
 - [x] Separate `visitor_users` table and separate signed-cookie session
   - **AC:** No shared field between staff and visitor identity; suspension is immediate.
@@ -246,19 +255,46 @@ These were found by actually running the app, not by reading the code:
 - [ ] Register / login / logout / verify / reset UI
 - [ ] Profile, saved projects, comment history, delete account, privacy controls
 
-## B2.7 Social layer — PARTIAL
+## B2.7 Social layer — REMOVED BY REQUEST
 
 - [x] Likes and bookmarks: transactional, duplicate-proof, counters accurate
   - **AC:** 8 concurrent likes = 8; replayed insert changes nothing; never negative.
 - [ ] Comments, replies (one level), edit window, report, moderation queue
 - [ ] Rate limiting on reactions and comments
 
-## B2.8 Blog — NOT STARTED
+## B2.8 Blog — DONE
 
-- [ ] `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/tag/[slug]`, `/blog/author/[slug]`
-- [ ] Decide canonical naming and redirect `/insights` accordingly
-- [ ] Archive: featured area, filters, pagination, RSS
-- [ ] Article: table of contents, share, related, prev/next, Article structured data
+- [x] `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/tag/[slug]`, `/blog/author/[slug]`
+  - **AC:** All five render from the database in both locales.
+- [x] `/blog` is canonical; `/insights` and `/insights/[slug]` 308 to it
+- [x] Archive: featured hero, search, category/tag chips, sort, pagination, RSS
+  - **AC:** Filters live in the URL; featured hero is suppressed on filtered pages
+    so it cannot duplicate a result.
+- [x] Article: server-generated table of contents with reading progress, share,
+      related, previous/next, Article structured data, sanitised rich content
+  - **AC:** Heading ids and the contents list are produced in one server pass,
+    so they cannot disagree.
+
+## B2.11 Theme, RTL, fonts and media fixes — DONE
+
+- [x] Dark-mode contrast: replaced `bg-ink + text-white` inverted bands with
+      `bg-brand + text-on-brand`, and the accent button with `text-on-accent`
+  - **AC:** `--ink` inverts between themes, so white text on it disappeared in
+    dark mode; brand bands now stay dark in both themes with a fixed text token.
+- [x] RTL: `lang`/`dir` moved from a wrapper `<div>` onto `<html>` (published by
+      `proxy.ts`), plus a Radix `DirectionProvider`
+  - **AC:** Verified — portalled menus were rendering `ltr` and anchoring to the
+    wrong edge on Arabic pages; they now render `rtl` beside their trigger.
+- [x] Typefaces: Inter + IBM Plex Sans Arabic via `next/font`, self-hosted
+  - **AC:** Arabic pages lead with the Arabic face; no third-party font request.
+- [x] Arabic plural agreement for counts (one / two / few / many)
+  - **AC:** "1 دقائق" no longer appears; singular, dual and paucity forms differ.
+- [x] Real photography and video replacing placeholder SVGs
+  - **AC:** 15 images + 1 video, all freely licensed, downloaded and committed
+    with per-asset attribution in `manifest.json` and rendered as captions.
+- [x] Lazy database client
+  - **AC:** `next build` no longer opens PGlite while collecting page data
+    (was 12 "PGlite failed to initialize" errors, now 0).
 
 ## B2.9 Dashboard editors — NOT STARTED
 

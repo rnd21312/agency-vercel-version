@@ -13,9 +13,12 @@ import "./preflight-guard";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { normalizeHashtag } from "../src/lib/slug";
 import { closeDatabase, db } from "../src/db";
-import { hashtags, projectHashtags } from "../src/db/schema-social";
+import { hashtags, projectHashtags } from "../src/db/schema-discovery";
 import {
   categories,
   clients,
@@ -48,39 +51,100 @@ const now = new Date();
 
 /* ------------------------------------------------------------------ media */
 
-const IMAGES = [
-  { key: "field-coral", file: "field-coral.svg", altEn: "Coral gradient field", altAr: "حقل تدرّج مرجاني" },
-  { key: "field-blue", file: "field-blue.svg", altEn: "Periwinkle gradient field", altAr: "حقل تدرّج أزرق" },
-  { key: "field-acid", file: "field-acid.svg", altEn: "Acid green gradient field", altAr: "حقل تدرّج أخضر" },
-  { key: "field-dark", file: "field-dark.svg", altEn: "Deep ink gradient field", altAr: "حقل تدرّج داكن" },
-  { key: "portrait-a", file: "portrait-a.svg", altEn: "Abstract portrait placeholder", altAr: "صورة شخصية تجريدية" },
-  { key: "portrait-b", file: "portrait-b.svg", altEn: "Abstract portrait placeholder", altAr: "صورة شخصية تجريدية" },
-] as const;
+type ManifestEntry = {
+  key: string;
+  file: string;
+  kind: "image" | "video";
+  mimeType: string;
+  width: number | null;
+  height: number | null;
+  sizeBytes: number;
+  credit: string;
+  licence: string;
+  source: string;
+};
+
+/**
+ * Real photography and video, downloaded by `npm run media:fetch` and committed
+ * under public/uploads/seed. Each asset keeps its author and licence in the
+ * caption so credit is visible wherever the asset is rendered.
+ */
+const MANIFEST: ManifestEntry[] = JSON.parse(
+  readFileSync(join(process.cwd(), "public", "uploads", "seed", "manifest.json"), "utf8"),
+);
+
+/** Alt text per asset. Written by hand: alt text is content, not metadata. */
+const ALT: Record<string, { en: string; ar: string }> = {
+  "sahra-cover": { en: "Desert dunes under low sun", ar: "كثبان صحراوية تحت شمس منخفضة" },
+  "sahra-01": { en: "Hotel lobby with warm timber and soft daylight", ar: "بهو فندق بخشب دافئ وضوء نهار ناعم" },
+  "sahra-02": { en: "Palm grove at an oasis", ar: "بستان نخيل في واحة" },
+  "sahra-film": { en: "Short film clip from the identity launch", ar: "مقطع فيلم قصير من إطلاق الهوية" },
+  "qamar-cover": { en: "Glass office facade reflecting the sky", ar: "واجهة مكتب زجاجية تعكس السماء" },
+  "qamar-01": { en: "Desk with a computer in a working office", ar: "مكتب عليه حاسوب في مساحة عمل" },
+  "qamar-02": { en: "City skyline of a financial district", ar: "أفق مدينة في حي مالي" },
+  "mira-cover": { en: "Calm spa interior", ar: "مساحة داخلية هادئة لمنتجع صحي" },
+  "mira-01": { en: "People in a yoga class", ar: "أشخاص في حصة يوغا" },
+  "orbit-cover": { en: "Contemporary gallery exhibition hall", ar: "قاعة معرض فني معاصر" },
+  "orbit-01": { en: "Visitors viewing artwork in a museum", ar: "زوار يشاهدون أعمالاً فنية في متحف" },
+  "post-bilingual": { en: "Arabic calligraphy on a manuscript page", ar: "خط عربي على صفحة مخطوطة" },
+  "post-motion": { en: "Light trails from a long exposure at night", ar: "خطوط ضوئية من تعريض طويل ليلاً" },
+  "post-strategy": { en: "Notebook, pen and paper on a desk", ar: "دفتر وقلم وأوراق على مكتب" },
+  "team-a": { en: "Portrait of a team member", ar: "صورة شخصية لعضو في الفريق" },
+  "team-b": { en: "Portrait of a team member", ar: "صورة شخصية لعضو في الفريق" },
+};
+
+function creditLine(entry: ManifestEntry) {
+  return `${entry.credit} - ${entry.licence}`;
+}
 
 async function seedMedia() {
   const map = new Map<string, string>();
-  for (const image of IMAGES) {
-    const storageKey = `seed/${image.file}`;
+
+  // Images first, so the video can reference a poster that already exists.
+  const ordered = [...MANIFEST].sort((a, b) => (a.kind === b.kind ? 0 : a.kind === "image" ? -1 : 1));
+
+  for (const entry of ordered) {
+    const storageKey = `seed/${entry.file}`;
+    const alt = ALT[entry.key] ?? { en: "", ar: "" };
+    const caption = creditLine(entry);
     const [row] = await db
       .insert(mediaAssets)
       .values({
         storageKey,
-        url: `/images/${image.file}`,
-        kind: "image",
-        mimeType: "image/svg+xml",
-        sizeBytes: 2048,
-        width: 1600,
-        height: 1200,
-        altEn: image.altEn,
-        altAr: image.altAr,
+        url: `/uploads/seed/${entry.file}`,
+        kind: entry.kind,
+        mimeType: entry.mimeType,
+        sizeBytes: entry.sizeBytes,
+        width: entry.width,
+        height: entry.height,
+        altEn: alt.en,
+        altAr: alt.ar,
+        captionEn: caption,
+        captionAr: caption,
+        // The video shows a still frame before playback rather than a black box.
+        posterMediaId: entry.kind === "video" ? (map.get("sahra-cover") ?? null) : null,
       })
       .onConflictDoUpdate({
         target: mediaAssets.storageKey,
-        set: { altEn: image.altEn, altAr: image.altAr, updatedAt: now },
+        set: {
+          url: `/uploads/seed/${entry.file}`,
+          kind: entry.kind,
+          mimeType: entry.mimeType,
+          sizeBytes: entry.sizeBytes,
+          width: entry.width,
+          height: entry.height,
+          altEn: alt.en,
+          altAr: alt.ar,
+          captionEn: caption,
+          captionAr: caption,
+          posterMediaId: entry.kind === "video" ? (map.get("sahra-cover") ?? null) : null,
+          updatedAt: now,
+        },
       })
       .returning();
-    map.set(image.key, row.id);
+    map.set(entry.key, row.id);
   }
+
   return map;
 }
 
@@ -99,14 +163,14 @@ const POST_CATEGORIES = [
   { slug: "strategy", en: "Strategy", ar: "الاستراتيجية" },
 ];
 
-const HASHTAGS = ["branding", "identity", "motion", "editorial", "bilingual", "webdesign"];
-
 const TAGS = [
   { slug: "bilingual", en: "Bilingual", ar: "ثنائي اللغة" },
   { slug: "motion", en: "Motion", ar: "الحركة" },
   { slug: "editorial", en: "Editorial", ar: "تحريري" },
   { slug: "research", en: "Research", ar: "البحث" },
 ];
+
+const HASHTAGS = ["branding", "identity", "motion", "editorial", "bilingual", "webdesign"];
 
 async function seedTaxonomy() {
   const cats = new Map<string, string>();
@@ -220,7 +284,7 @@ async function seedServices(media: Map<string, string>) {
         icon: s.icon,
         sort: index,
         active: true,
-        coverMediaId: media.get(IMAGES[index % IMAGES.length].key) ?? null,
+        coverMediaId: media.get(["sahra-cover", "qamar-cover", "mira-cover", "orbit-cover"][index % 4]) ?? null,
       })
       .onConflictDoUpdate({ target: services.slug, set: { icon: s.icon, sort: index, updatedAt: now } })
       .returning();
@@ -249,7 +313,7 @@ const CLIENTS = [
   { slug: "orbit-arts", name: "Orbit Arts", website: "https://example.com/orbit" },
 ];
 
-async function seedClients(media: Map<string, string>) {
+async function seedClients() {
   const map = new Map<string, string>();
   for (const [index, c] of CLIENTS.entries()) {
     const [row] = await db
@@ -259,7 +323,7 @@ async function seedClients(media: Map<string, string>) {
         name: c.name,
         website: c.website,
         sort: index,
-        logoMediaId: media.get(IMAGES[index % 4].key) ?? null,
+        logoMediaId: null,
       })
       .onConflictDoUpdate({ target: clients.slug, set: { name: c.name, sort: index, updatedAt: now } })
       .returning();
@@ -273,25 +337,25 @@ async function seedClients(media: Map<string, string>) {
 const TEAM = [
   {
     slug: "rana-khalil",
-    photo: "portrait-a",
+    photo: "team-a",
     en: { name: "Rana Khalil", role: "Strategy Director", bio: "Leads research and positioning work across the studio." },
     ar: { name: "رنا خليل", role: "مديرة الاستراتيجية", bio: "تقود أعمال البحث والتموضع في الاستوديو." },
   },
   {
     slug: "omar-nasser",
-    photo: "portrait-b",
+    photo: "team-b",
     en: { name: "Omar Nasser", role: "Creative Director", bio: "Sets the visual direction and guards the craft." },
     ar: { name: "عمر ناصر", role: "المدير الإبداعي", bio: "يضع الاتجاه البصري ويحرس جودة الصنعة." },
   },
   {
     slug: "leen-haddad",
-    photo: "portrait-b",
+    photo: "team-b",
     en: { name: "Leen Haddad", role: "Design Lead", bio: "Builds identity systems that work in two directions." },
     ar: { name: "لين حداد", role: "قائدة التصميم", bio: "تبني أنظمة هوية تعمل في اتجاهين." },
   },
   {
     slug: "sami-farah",
-    photo: "portrait-a",
+    photo: "team-a",
     en: { name: "Sami Farah", role: "Technology Lead", bio: "Responsible for performance, accessibility and delivery." },
     ar: { name: "سامي فرح", role: "قائد التقنية", bio: "مسؤول عن الأداء وإتاحة الوصول والتسليم." },
   },
@@ -358,7 +422,7 @@ async function seedTestimonials(clientMap: Map<string, string>, media: Map<strin
       .insert(testimonials)
       .values({
         clientId: clientMap.get(t.client) ?? null,
-        portraitMediaId: media.get(index % 2 === 0 ? "portrait-a" : "portrait-b") ?? null,
+        portraitMediaId: media.get(index % 2 === 0 ? "team-a" : "team-b") ?? null,
         sort: index,
         active: true,
       })
@@ -489,7 +553,8 @@ const PROJECTS = [
     slug: "sahra-hospitality",
     client: "sahra-house",
     year: 2026,
-    cover: "field-coral",
+    cover: "sahra-cover",
+    gallery: ["sahra-cover", "sahra-01", "sahra-film", "sahra-02"],
     category: "identity",
     tags: ["bilingual", "editorial"],
     hashtags: ["branding", "identity", "bilingual"],
@@ -512,7 +577,8 @@ const PROJECTS = [
     slug: "qamar-finance",
     client: "qamar",
     year: 2025,
-    cover: "field-blue",
+    cover: "qamar-cover",
+    gallery: ["qamar-cover", "qamar-01", "qamar-02"],
     category: "digital",
     tags: ["motion"],
     hashtags: ["motion", "webdesign"],
@@ -535,7 +601,8 @@ const PROJECTS = [
     slug: "mira-wellness",
     client: "mira-health",
     year: 2025,
-    cover: "field-acid",
+    cover: "mira-cover",
+    gallery: ["mira-cover", "mira-01"],
     category: "platform",
     tags: ["research"],
     hashtags: ["identity", "webdesign"],
@@ -558,7 +625,8 @@ const PROJECTS = [
     slug: "orbit-culture",
     client: "orbit-arts",
     year: 2024,
-    cover: "field-dark",
+    cover: "orbit-cover",
+    gallery: ["orbit-cover", "orbit-01"],
     category: "culture",
     tags: ["editorial", "bilingual"],
     hashtags: ["editorial", "branding"],
@@ -679,8 +747,7 @@ async function seedProjects(
     }
 
     await db.delete(projectMedia).where(eq(projectMedia.projectId, row.id));
-    const galleryKeys = IMAGES.slice(0, 3).map((i) => i.key);
-    for (const [order, key] of galleryKeys.entries()) {
+    for (const [order, key] of (p.gallery ?? []).entries()) {
       const mediaId = media.get(key);
       if (mediaId) await db.insert(projectMedia).values({ projectId: row.id, mediaId, sort: order });
     }
@@ -693,55 +760,58 @@ const POSTS = [
   {
     slug: "bilingual-brands-without-compromise",
     category: "brand-systems",
-    cover: "field-blue",
+    cover: "post-bilingual",
+    bodyImage: "orbit-01",
     tags: ["bilingual"],
     featured: true,
     publishedAt: "2026-08-19",
     en: {
       title: "Bilingual brands without compromise",
       excerpt: "How to create one identity that feels native in two directions.",
-      body: "<p>Most bilingual identities fail in the same place: one language is designed, the other is translated. The fix is structural, not cosmetic.</p><p>Design the Arabic and the English at the same time, on the same grid, with type families chosen for each other rather than paired after the fact.</p>",
+      body: "<p>Most bilingual identities fail in the same place: one language is designed, the other is translated. The fix is structural, not cosmetic.</p><h2>Design both languages at once</h2><p>Put the Arabic and the English on the same grid from the first sketch. Choose type families for each other rather than pairing them after the fact, and check the pairing at the smallest size you will ship, not the largest.</p><h3>Match the vertical rhythm</h3><p>Arabic letterforms sit differently on the baseline and need more leading. Set the Arabic line height first, then tune the Latin to it, otherwise the two languages will never align across a two-column layout.</p><h2>Mirror the layout, not the logic</h2><p>Use logical CSS properties so a single stylesheet serves both directions. What must not mirror is meaning: numerals, charts, code and the brand mark stay in their own direction.</p><h3>Test with real copy</h3><p>Arabic runs roughly 25 per cent shorter than English for the same content, and placeholder text hides that. Lay out with the real translation or the design will break on launch day.</p>",
     },
     ar: {
       title: "علامات ثنائية اللغة بلا تنازلات",
       excerpt: "كيف نصنع هوية واحدة تبدو أصيلة في اتجاهين.",
-      body: "<p>تفشل معظم الهويات ثنائية اللغة في المكان نفسه: لغة تُصمَّم والأخرى تُترجَم. والعلاج بنيوي لا تجميلي.</p><p>صمّم العربية والإنجليزية في الوقت نفسه، على الشبكة نفسها، بخطوط اختيرت لبعضها لا بعد الانتهاء.</p>",
+      body: "<p>تفشل معظم الهويات ثنائية اللغة في المكان نفسه: لغة تُصمَّم والأخرى تُترجَم. والعلاج بنيوي لا تجميلي.</p><h2>صمّم اللغتين معاً</h2><p>ضع العربية والإنجليزية على الشبكة نفسها منذ أول رسم. اختر عائلات الخطوط لبعضها لا بعد الانتهاء، واختبر الاقتران بأصغر مقاس ستطلقه.</p><h3>وحّد الإيقاع الرأسي</h3><p>تجلس الحروف العربية على خط الأساس بشكل مختلف وتحتاج تباعداً أكبر. اضبط ارتفاع السطر العربي أولاً ثم اضبط اللاتيني عليه.</p><h2>اعكس التخطيط لا المعنى</h2><p>استخدم خصائص CSS المنطقية ليخدم ملف أنماط واحد الاتجاهين. وما لا يُعكس هو المعنى: الأرقام والرسوم والشيفرة وعلامة العلامة التجارية.</p><h3>اختبر بنص حقيقي</h3><p>يقصر النص العربي نحو 25 بالمئة مقابل الإنجليزي للمحتوى نفسه، والنص البديل يخفي ذلك.</p>",
     },
   },
   {
     slug: "motion-is-information",
     category: "digital-craft",
-    cover: "field-dark",
+    cover: "post-motion",
+    bodyImage: "qamar-02",
     tags: ["motion"],
     featured: false,
     publishedAt: "2026-07-04",
     en: {
       title: "Motion is information",
       excerpt: "A practical framework for animation that improves comprehension.",
-      body: "<p>Animation earns its place when it answers a question the user already has: where did that come from, what changed, what happens next.</p><p>Everything else is cost - in attention, in battery, and in the accessibility of your interface.</p>",
+      body: "<p>Animation earns its place when it answers a question the reader already has: where did that come from, what changed, what happens next.</p><h2>Three questions motion can answer</h2><p>Origin, change and consequence. If a movement does not answer one of those, it is decoration, and decoration on a scroll is a cost paid in attention and battery.</p><h3>Origin</h3><p>A panel that grows from the control that opened it tells the reader where they are without a word of copy.</p><h3>Change</h3><p>When a list reorders, moving the rows is the difference between a reader who follows the change and one who has to re-read the whole list.</p><h2>Budget your motion</h2><p>Animate transform and opacity, never layout. Keep durations under 300ms for feedback and under 600ms for transitions, and honour reduced-motion by removing movement rather than merely shortening it.</p>",
     },
     ar: {
       title: "الحركة هي معلومة",
       excerpt: "إطار عملي لحركة تعزّز الفهم بدلاً من التشتيت.",
-      body: "<p>تستحق الحركة مكانها حين تجيب عن سؤال لدى المستخدم أصلاً: من أين جاء هذا، وما الذي تغيّر، وماذا بعد.</p><p>وما عدا ذلك تكلفة: في الانتباه، وفي البطارية، وفي إتاحة الواجهة.</p>",
+      body: "<p>تستحق الحركة مكانها حين تجيب عن سؤال لدى القارئ أصلاً: من أين جاء هذا، وما الذي تغيّر، وماذا بعد.</p><h2>ثلاثة أسئلة تجيب عنها الحركة</h2><p>الأصل والتغيّر والنتيجة. وإن لم تجب الحركة عن أحدها فهي زينة، والزينة على التمرير تكلفة تُدفع من الانتباه والبطارية.</p><h3>الأصل</h3><p>لوحة تنمو من الزر الذي فتحها تخبر القارئ أين هو دون كلمة واحدة.</p><h3>التغيّر</h3><p>حين تُعاد ترتيب قائمة، تحريك الصفوف هو الفرق بين قارئ يتابع التغيير وآخر يعيد القراءة من البداية.</p><h2>ضع ميزانية للحركة</h2><p>حرّك التحويل والشفافية لا التخطيط. أبقِ المدد دون 300 مللي ثانية للاستجابة، واحترم تفضيل تقليل الحركة بإزالتها لا بتقصيرها.</p>",
     },
   },
   {
     slug: "from-service-to-story",
     category: "strategy",
-    cover: "field-coral",
+    cover: "post-strategy",
+    bodyImage: "qamar-01",
     tags: ["editorial"],
     featured: false,
     publishedAt: "2026-05-22",
     en: {
       title: "From service list to brand story",
       excerpt: "Why agencies should sell a point of view, not a menu.",
-      body: "<p>A service list invites comparison on price. A point of view invites comparison on fit, which is the only comparison worth winning.</p>",
+      body: "<p>A service list invites comparison on price. A point of view invites comparison on fit, which is the only comparison worth winning.</p><h2>What a menu costs you</h2><p>When every studio lists the same six services, the only remaining variable is the number at the bottom. A menu quietly volunteers your work for that race.</p><h2>Lead with the problem you solve</h2><p>Name the situation a client is in before you name what you would do about it. The right client recognises themselves in the first sentence and stops comparing you to anyone else.</p><h3>Keep the proof close</h3><p>A point of view without evidence is a slogan. Put the work next to the claim so the reader can check it in the same scroll.</p>",
     },
     ar: {
       title: "من قائمة خدمات إلى قصة علامة",
       excerpt: "لماذا ينبغي للوكالات أن تبيع وجهة نظر لا قائمة خيارات.",
-      body: "<p>قائمة الخدمات تدعو للمقارنة بالسعر، ووجهة النظر تدعو للمقارنة بالتوافق، وهي المقارنة الوحيدة التي يستحق الفوز بها.</p>",
+      body: "<p>قائمة الخدمات تدعو للمقارنة بالسعر، ووجهة النظر تدعو للمقارنة بالتوافق، وهي المقارنة الوحيدة التي يستحق الفوز بها.</p><h2>ما تكلفك القائمة</h2><p>حين تعرض كل الاستوديوهات الخدمات الست نفسها، يبقى المتغيّر الوحيد هو الرقم في الأسفل.</p><h2>ابدأ بالمشكلة التي تحلّها</h2><p>سمِّ الموقف الذي يعيشه العميل قبل أن تسمّي ما ستفعله حياله. العميل المناسب يتعرّف على نفسه في الجملة الأولى.</p><h3>أبقِ الدليل قريباً</h3><p>وجهة نظر بلا دليل شعار. ضع العمل بجانب الادعاء ليتحقق القارئ منه في التمرير نفسه.</p>",
     },
   },
 ];
@@ -752,6 +822,13 @@ const WPM = 200;
 function readingMinutes(html: string): number {
   const words = html.replace(/<[^>]+>/g, " ").trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(words / WPM));
+}
+
+/** Resolves a manifest key to the public URL the block renderer expects. */
+function mediaUrlFor(key: string | undefined): string | null {
+  if (!key) return null;
+  const entry = MANIFEST.find((m) => m.key === key);
+  return entry ? `/uploads/seed/${entry.file}` : null;
 }
 
 async function seedPosts(
@@ -797,12 +874,29 @@ async function seedPosts(
     }
 
     await db.delete(postSections).where(eq(postSections.postId, row.id));
-    await db.insert(postSections).values({
-      postId: row.id,
-      type: "richText",
-      sort: 0,
-      data: { en: { html: p.en.body }, ar: { html: p.ar.body } },
-    });
+    const bodyMediaUrl = mediaUrlFor(p.bodyImage ?? p.cover);
+    await db.insert(postSections).values([
+      {
+        postId: row.id,
+        type: "richText",
+        sort: 0,
+        data: { en: { html: p.en.body }, ar: { html: p.ar.body } },
+      },
+      ...(bodyMediaUrl
+        ? [
+            {
+              postId: row.id,
+              type: "image",
+              sort: 1,
+              data: {
+                mediaUrl: bodyMediaUrl,
+                en: { alt: p.en.title, caption: "" },
+                ar: { alt: p.ar.title, caption: "" },
+              },
+            },
+          ]
+        : []),
+    ]);
 
     await db.delete(postTags).where(eq(postTags.postId, row.id));
     for (const slug of p.tags) {
@@ -822,7 +916,7 @@ async function main() {
   const media = await seedMedia();
   const { cats, tagMap, hashtagMap } = await seedTaxonomy();
   const serviceMap = await seedServices(media);
-  const clientMap = await seedClients(media);
+  const clientMap = await seedClients();
   await seedTeam(media);
   await seedTestimonials(clientMap, media);
   await seedFaqs();
@@ -832,7 +926,7 @@ async function main() {
   await seedPosts(media, cats, tagMap, author?.id ?? null);
 
   console.log("Seed complete:");
-  console.log(`  media ${IMAGES.length} | services ${SERVICES.length} | clients ${CLIENTS.length}`);
+  console.log(`  media ${MANIFEST.length} | services ${SERVICES.length} | clients ${CLIENTS.length}`);
   console.log(`  team ${TEAM.length} | testimonials ${TESTIMONIALS.length} | faqs ${FAQS.length}`);
   console.log(`  projects ${PROJECTS.length} | posts ${POSTS.length} | nav ${NAV.length}`);
   console.log(`  hashtags ${HASHTAGS.length}`);

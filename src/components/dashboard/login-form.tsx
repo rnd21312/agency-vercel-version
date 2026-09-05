@@ -43,7 +43,7 @@ export function LoginForm({ next }: { next: string }) {
       {state.error ? (
         <p
           role="alert"
-          className="flex items-start gap-2 border-s-2 border-signal bg-signal/10 px-4 py-3 text-sm text-ink dark:bg-signal/15 dark:text-white"
+          className="flex items-start gap-2 border-s-2 border-signal bg-signal/10 px-4 py-3 text-sm text-ink dark:bg-accent/15"
         >
           <AlertCircle className="mt-0.5 size-4 shrink-0 text-signal" aria-hidden />
           {state.error}

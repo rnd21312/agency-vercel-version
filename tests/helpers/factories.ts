@@ -11,10 +11,8 @@ import {
   projectTranslations,
   projects,
   tags,
-  visitorUsers,
 } from "@/db";
 import type { ContentStatus } from "@/db/schema";
-import { hashPassword } from "@/lib/auth/password";
 
 /** Test fixtures. Every helper returns the inserted row so tests can chain. */
 
@@ -130,19 +128,3 @@ export async function makeProject(options: {
   return row;
 }
 
-export async function makeVisitor(overrides: Partial<typeof visitorUsers.$inferInsert> = {}) {
-  const n = nextIndex();
-  const [row] = await db
-    .insert(visitorUsers)
-    .values({
-      email: `visitor${n}-${randomUUID().slice(0, 6)}@nawa.test`,
-      name: `Visitor ${n}`,
-      handle: `visitor${n}${randomUUID().slice(0, 4)}`,
-      passwordHash: await hashPassword("visitor-password-1234"),
-      status: "active",
-      emailVerifiedAt: new Date(),
-      ...overrides,
-    })
-    .returning();
-  return row;
-}

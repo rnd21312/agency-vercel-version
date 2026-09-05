@@ -99,16 +99,16 @@ export function DashboardSidebar({
   })).filter((group) => group.items.length > 0);
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-e border-white/10 bg-[#111116] p-4 text-white">
+    <aside className="flex w-64 shrink-0 flex-col border-e border-on-brand/10 bg-brand p-4 text-on-brand">
       <div className="px-3 py-5 text-xl font-semibold tracking-[-.06em]">
         nawa<span className="text-signal">.</span>
-        <span className="ms-2 text-xs font-normal tracking-normal text-white/40">CMS</span>
+        <span className="ms-2 text-xs font-normal tracking-normal text-on-brand/60">CMS</span>
       </div>
 
       <nav aria-label="Dashboard sections" className="mt-4 flex-1 space-y-6 overflow-y-auto">
         {groups.map((group) => (
           <div key={group.heading}>
-            <h2 className="px-3 pb-2 text-[10px] uppercase tracking-[.2em] text-white/30">
+            <h2 className="px-3 pb-2 text-[10px] uppercase tracking-[.2em] text-on-brand/50">
               {group.heading}
             </h2>
             <ul className="space-y-0.5">
@@ -124,8 +124,8 @@ export function DashboardSidebar({
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/60 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
-                        active && "bg-white/10 text-white",
+                        "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-on-brand/70 transition hover:bg-on-brand/10 hover:text-on-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal",
+                        active && "bg-accent/20 text-on-brand",
                       )}
                     >
                       <Icon className="size-4 shrink-0" aria-hidden />
@@ -139,8 +139,8 @@ export function DashboardSidebar({
         ))}
       </nav>
 
-      <p className="mt-6 rounded-lg border border-white/10 px-3 py-2 text-[11px] text-white/45">
-        Signed in as <span className="text-white/80">{ROLE_LABELS[role].en}</span>
+      <p className="mt-6 rounded-lg border border-on-brand/10 px-3 py-2 text-[11px] text-on-brand/60">
+        Signed in as <span className="text-on-brand">{ROLE_LABELS[role].en}</span>
       </p>
     </aside>
   );

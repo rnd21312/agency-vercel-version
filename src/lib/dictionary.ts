@@ -1,6 +1,28 @@
 import type { Locale } from "@/lib/i18n";
 
 /**
+ * Arabic plural agreement.
+ *
+ * Arabic has six plural categories, and three of them matter for the small
+ * counts this site shows. Using one form for every number ("1 دقائق") reads as
+ * broken to a native reader, so counts pick the right form:
+ *   1        -> singular              (دقيقة)
+ *   2        -> dual                  (دقيقتان)
+ *   3..10    -> plural of paucity     (٣ دقائق)
+ *   11+      -> singular after number (١١ دقيقة)
+ */
+function arabicCount(
+  n: number,
+  forms: { one: string; two: string; few: string; many: string },
+): string {
+  if (n === 1) return forms.one;
+  if (n === 2) return forms.two;
+  const mod100 = n % 100;
+  if (mod100 >= 3 && mod100 <= 10) return `${n} ${forms.few}`;
+  return `${n} ${forms.many}`;
+}
+
+/**
  * UI strings.
  *
  * Every key must exist in both locales - the `Dictionary` type is derived from
@@ -17,8 +39,6 @@ const en = {
     search: "Search",
     contact: "Start a project",
     menu: "Menu",
-    profile: "Profile",
-    account: "Account",
     openMenu: "Open menu",
     closeMenu: "Close menu",
     primary: "Primary navigation",
@@ -87,20 +107,11 @@ const en = {
     play: "Play video",
     pause: "Pause video",
   },
-  social: {
-    like: "Like",
-    unlike: "Remove like",
-    save: "Save",
-    unsave: "Remove from saved",
+  share: {
     share: "Share",
     copyLink: "Copy link",
     linkCopied: "Link copied",
-    comment: "Comment",
-    reply: "Reply",
-    report: "Report",
-    signInToContinue: "Sign in to continue",
-    signInPrompt: "Create a free account to like, save and comment.",
-    failed: "That did not save. Try again.",
+    failed: "Could not copy the link. Copy it from the address bar.",
   },
   blog: {
     title: "Blog",
@@ -109,6 +120,9 @@ const en = {
     readingTime: (minutes: number) => `${minutes} min read`,
     searchPlaceholder: "Search articles",
     allCategories: "All categories",
+    sortNewest: "Newest",
+    sortOldest: "Oldest",
+    articleCount: (n: number) => `${n} ${n === 1 ? "article" : "articles"}`,
     category: "Category",
     tag: "Tag",
     author: "Author",
@@ -148,8 +162,6 @@ const ar: Dictionary = {
     search: "بحث",
     contact: "ابدأ مشروعاً",
     menu: "القائمة",
-    profile: "الملف الشخصي",
-    account: "الحساب",
     openMenu: "افتح القائمة",
     closeMenu: "أغلق القائمة",
     primary: "التنقل الرئيسي",
@@ -191,7 +203,8 @@ const ar: Dictionary = {
     emptyHint: "جرّب كلمة أقصر، أو تصفّح وسماً من الأسفل.",
     error: "حدث خطأ أثناء تحميل المشاريع.",
     retry: "أعد المحاولة",
-    resultsCount: (n: number) => `${n} مشروع`,
+    resultsCount: (n: number) =>
+      arabicCount(n, { one: "مشروع واحد", two: "مشروعان", few: "مشاريع", many: "مشروعاً" }),
     videoLabel: "يحتوي فيديو",
     multipleLabel: "عناصر متعددة",
     featuredLabel: "مميّز",
@@ -218,28 +231,29 @@ const ar: Dictionary = {
     play: "تشغيل الفيديو",
     pause: "إيقاف الفيديو",
   },
-  social: {
-    like: "إعجاب",
-    unlike: "إلغاء الإعجاب",
-    save: "حفظ",
-    unsave: "إزالة من المحفوظات",
+  share: {
     share: "مشاركة",
     copyLink: "نسخ الرابط",
     linkCopied: "تم نسخ الرابط",
-    comment: "تعليق",
-    reply: "رد",
-    report: "إبلاغ",
-    signInToContinue: "سجّل الدخول للمتابعة",
-    signInPrompt: "أنشئ حساباً مجانياً للإعجاب والحفظ والتعليق.",
-    failed: "لم يتم الحفظ. أعد المحاولة.",
+    failed: "تعذّر نسخ الرابط. انسخه من شريط العنوان.",
   },
   blog: {
     title: "المدونة",
     intro: "ملاحظات في العلامة والحرفة والبناء بلغتين.",
     featured: "مختار",
-    readingTime: (minutes: number) => `${minutes} دقائق قراءة`,
+    readingTime: (minutes: number) =>
+      arabicCount(minutes, {
+        one: "دقيقة قراءة",
+        two: "دقيقتان قراءة",
+        few: "دقائق قراءة",
+        many: "دقيقة قراءة",
+      }),
     searchPlaceholder: "ابحث في المقالات",
     allCategories: "كل التصنيفات",
+    sortNewest: "الأحدث",
+    sortOldest: "الأقدم",
+    articleCount: (n: number) =>
+      arabicCount(n, { one: "مقالة واحدة", two: "مقالتان", few: "مقالات", many: "مقالة" }),
     category: "التصنيف",
     tag: "الوسم",
     author: "الكاتب",

@@ -52,9 +52,6 @@ export type ProjectDetail = {
   credits: { role: string; name: string }[];
   publishedAt: Date | null;
   updatedAt: Date;
-  likeCount: number;
-  bookmarkCount: number;
-  commentCount: number;
   viewCount: number;
   cover: ProjectMediaItem | null;
   media: ProjectMediaItem[];
@@ -199,9 +196,6 @@ export async function getProjectDetail(options: {
     credits: row.project.credits ?? [],
     publishedAt: row.project.publishedAt,
     updatedAt: row.project.updatedAt,
-    likeCount: row.project.likeCount,
-    bookmarkCount: row.project.bookmarkCount,
-    commentCount: row.project.commentCount,
     viewCount: row.project.viewCount,
     cover,
     // A project with no gallery still shows its cover, so the carousel is

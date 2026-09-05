@@ -293,13 +293,10 @@ export const projects = pgTable(
     /** Higher value = larger / earlier tile in the Explore grid. */
     explorePriority: integer("explore_priority").notNull().default(0),
     /**
-     * Denormalised counters. Always mutated with `col = col + 1` inside the
-     * same transaction as the row that causes the change, so concurrent writers
-     * cannot lose an increment.
+     * Denormalised view counter. Mutated with `col = col + 1` inside the same
+     * transaction as the `project_views` insert, so concurrent readers cannot
+     * lose an increment.
      */
-    likeCount: integer("like_count").notNull().default(0),
-    bookmarkCount: integer("bookmark_count").notNull().default(0),
-    commentCount: integer("comment_count").notNull().default(0),
     viewCount: integer("view_count").notNull().default(0),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
@@ -412,7 +409,6 @@ export const posts = pgTable(
     featured: boolean("featured").notNull().default(false),
     /** Derived from block text on save; surfaced as "N min read". */
     readingMinutes: integer("reading_minutes").notNull().default(1),
-    commentCount: integer("comment_count").notNull().default(0),
     viewCount: integer("view_count").notNull().default(0),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     scheduledFor: timestamp("scheduled_for", { withTimezone: true }),

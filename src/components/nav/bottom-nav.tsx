@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Compass, Home, Menu, Newspaper, Search } from "lucide-react";
+import { Compass, Home, Newspaper, Search } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
+import { MenuSheet } from "@/components/nav/menu-sheet";
 
 /**
  * Fixed mobile bottom navigation for the highest-frequency destinations.
  *
  * Hidden from `lg` up, where the header carries the same links. It is hidden
  * entirely inside the immersive project viewer so it never sits on top of the
- * media controls - that is driven by the route, not by scroll position, so it
- * cannot flicker.
+ * media controls - driven by the route, not by scroll position, so it cannot
+ * flicker.
  *
  * `.pb-bottom-nav` on page content reserves the matching space, so the bar
  * never covers a form field or a page action.
@@ -30,14 +31,15 @@ export function BottomNav({ locale }: { locale: Locale }) {
 
   const explorePath = `/${locale}/explore`;
   // Keep the reader's current filters when they tap Explore again.
-  const exploreQuery = pathname === explorePath ? `?${searchParams.toString()}` : "";
+  const currentQuery = searchParams.toString();
+  const exploreHref =
+    pathname === explorePath && currentQuery ? `${explorePath}?${currentQuery}` : explorePath;
 
   const items = [
-    { href: `/${locale}`, label: t.home, Icon: Home, exact: true },
-    { href: explorePath + (exploreQuery === "?" ? "" : exploreQuery), match: explorePath, label: t.explore, Icon: Compass },
-    { href: `${explorePath}?focus=search`, match: `${explorePath}#search`, label: t.search, Icon: Search },
-    { href: `/${locale}/blog`, label: t.blog, Icon: Newspaper },
-    { href: `/${locale}/account`, label: t.account, Icon: Menu },
+    { href: `/${locale}`, match: `/${locale}`, label: t.home, Icon: Home, exact: true },
+    { href: exploreHref, match: explorePath, label: t.explore, Icon: Compass },
+    { href: `${explorePath}?focus=search`, match: "", label: t.search, Icon: Search },
+    { href: `/${locale}/blog`, match: `/${locale}/blog`, label: t.blog, Icon: Newspaper },
   ];
 
   return (
@@ -47,10 +49,10 @@ export function BottomNav({ locale }: { locale: Locale }) {
     >
       <ul className="mx-auto flex max-w-frame">
         {items.map((item) => {
-          const target = item.match ?? item.href;
           const active = item.exact
-            ? pathname === item.href
-            : pathname === target || pathname.startsWith(`${target}/`);
+            ? pathname === item.match
+            : Boolean(item.match) &&
+              (pathname === item.match || pathname.startsWith(`${item.match}/`));
           const { Icon } = item;
           return (
             <li key={item.label} className="flex-1">
@@ -76,6 +78,11 @@ export function BottomNav({ locale }: { locale: Locale }) {
             </li>
           );
         })}
+
+        {/* Secondary menu: Services, Studio, Contact, language and theme. */}
+        <li className="flex flex-1 items-center justify-center">
+          <MenuSheet locale={locale} variant="bottom-nav" />
+        </li>
       </ul>
     </nav>
   );

@@ -50,7 +50,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const response = NextResponse.next();
+  // Publish the locale so the root layout can put `lang`/`dir` on <html>.
+  // This is what makes RTL correct for portalled UI (dialogs, dropdowns,
+  // sheets), which React renders into <body> - outside any wrapper div.
+  const segment = pathname.split("/")[1];
+  const locale = segment === "ar" ? "ar" : "en";
+
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nawa-locale", locale);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("x-request-id", id);
   return response;
 }

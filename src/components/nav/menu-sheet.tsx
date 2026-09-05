@@ -18,7 +18,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
  * rather than a new page. Radix handles focus trapping, restoring focus to the
  * trigger and Escape to close.
  */
-export function MenuSheet({ locale }: { locale: Locale }) {
+export function MenuSheet({
+  locale,
+  variant = "header",
+}: {
+  locale: Locale;
+  /** `bottom-nav` renders the trigger as a bottom-bar item rather than an icon button. */
+  variant?: "header" | "bottom-nav";
+}) {
   const [open, setOpen] = useState(false);
   const t = getDictionary(locale).nav;
 
@@ -33,13 +40,25 @@ export function MenuSheet({ locale }: { locale: Locale }) {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button
-          type="button"
-          className="tap-target grid size-10 place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-ink dark:hover:bg-white/10"
-          aria-label={t.openMenu}
-        >
-          <Menu className="size-[1.15rem]" aria-hidden />
-        </button>
+        {variant === "bottom-nav" ? (
+          <button
+            type="button"
+            className="flex min-h-[56px] w-full flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] text-muted transition-colors"
+            aria-label={t.openMenu}
+          >
+            <Menu className="size-5 shrink-0" aria-hidden />
+            <span className="max-w-full truncate">{t.menu}</span>
+            <span aria-hidden className="h-0.5 w-6 rounded-full bg-transparent" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="tap-target grid size-10 place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-ink dark:hover:bg-white/10"
+            aria-label={t.openMenu}
+          >
+            <Menu className="size-[1.15rem]" aria-hidden />
+          </button>
+        )}
       </Dialog.Trigger>
 
       <Dialog.Portal>
