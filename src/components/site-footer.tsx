@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-
 import type { Locale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
 import { listNavigation } from "@/lib/repos/site";
@@ -33,31 +31,25 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     .filter((link): link is { label: string; href: string } => Boolean(link.href && link.label));
 
   return (
-    <footer className="bg-brand px-gutter pb-8 pt-24 text-on-brand">
-      <div className="mx-auto max-w-frame">
-        <p className="eyebrow text-accent">{t.footer.cta}</p>
-        <Link
-          href={`/${locale}/contact`}
-          className="mt-8 flex max-w-5xl items-end justify-between border-b border-on-brand/25 pb-8 text-[clamp(3.2rem,8vw,8rem)] leading-[.9] tracking-[-.07em] hover:text-accent"
-        >
-          <span>{t.footer.talk}</span>
-          <ArrowUpRight className="mb-2 size-[.55em] shrink-0" aria-hidden />
-        </Link>
-
-        <div className="mt-20 grid gap-10 border-t border-on-brand/15 pt-7 text-sm md:grid-cols-4">
+    /* Canvas surface with a hairline top rule and a four-column link grid,
+       per DESIGN.md. The closing call to action lives in the dark strip on the
+       page above, so the footer stays quiet. */
+    <footer className="border-t border-line bg-canvas px-gutter pb-8 pt-10 text-sm">
+      <div className="mx-auto max-w-[1280px]">
+        <div className="grid gap-8 md:grid-cols-4">
           <div>
             {/* Latin wordmark stays LTR even on Arabic pages. */}
-            <div dir="ltr" className="text-2xl font-semibold tracking-[-.06em]">
+            <div dir="ltr" className="text-xl font-bold tracking-[-.04em] text-accent">
               {siteName}
-              <span className="text-accent">●</span>
+              <span className="text-ink">.</span>
             </div>
-            <p className="mt-3 max-w-48 text-on-brand/70">{t.footer.tagline}</p>
+            <p className="mt-3 max-w-48 text-muted">{t.footer.tagline}</p>
           </div>
 
           {footerLinks.length > 0 ? (
             <div>
-              <p className="eyebrow text-on-brand/60">{t.footer.exploreHeading}</p>
-              <nav className="mt-4 flex flex-col gap-2" aria-label={t.footer.exploreHeading}>
+              <p className="text-[14px] font-bold">{t.footer.exploreHeading}</p>
+              <nav className="mt-4 flex flex-col gap-2 text-muted" aria-label={t.footer.exploreHeading}>
                 {footerLinks.map((link) =>
                   link.external ? (
                     <a
@@ -80,8 +72,8 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
 
           {social.length > 0 ? (
             <div>
-              <p className="eyebrow text-on-brand/60">{t.footer.social}</p>
-              <nav className="mt-4 flex flex-col gap-2" aria-label={t.footer.social}>
+              <p className="text-[14px] font-bold">{t.footer.social}</p>
+              <nav className="mt-4 flex flex-col gap-2 text-muted" aria-label={t.footer.social}>
                 {social.map((link) => (
                   <a
                     key={link.href}
@@ -97,22 +89,22 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           ) : null}
 
           <div>
-            <p className="eyebrow text-on-brand/60">{t.footer.talkHeading}</p>
+            <p className="text-[14px] font-bold">{t.footer.talkHeading}</p>
             {email ? (
-              <a className="mt-4 block" href={`mailto:${email}`} dir="ltr">
+              <a className="mt-4 block text-muted" href={`mailto:${email}`} dir="ltr">
                 {email}
               </a>
             ) : null}
             {phone ? (
-              <a className="mt-2 block" href={`tel:${phone.replace(/\s+/g, "")}`} dir="ltr">
+              <a className="mt-2 block text-muted" href={`tel:${phone.replace(/\s+/g, "")}`} dir="ltr">
                 {phone}
               </a>
             ) : null}
-            {address ? <p className="mt-2 text-on-brand/70">{address}</p> : null}
+            {address ? <p className="mt-2 text-muted">{address}</p> : null}
           </div>
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-4 text-xs text-on-brand/60">
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 text-xs text-muted">
           <span>
             © {new Date().getFullYear()} {siteName}
           </span>

@@ -118,7 +118,7 @@ export default async function ProjectPage({
   };
 
   return (
-    <article className="discovery mx-auto max-w-[1280px] px-gutter py-6 md:py-12">
+    <article className="mx-auto max-w-[1280px] px-gutter py-6 md:py-12">
       {isPreview ? (
         <p
           role="status"

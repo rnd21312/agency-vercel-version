@@ -1,36 +1,30 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
 
-import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { LocaleSwitch } from "@/components/locale-switch";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { MenuSheet } from "@/components/nav/menu-sheet";
-import { Button } from "@/components/ui/button";
+import { HeaderSearch } from "@/components/nav/header-search";
 
 /**
- * Persistent public header.
+ * Primary navigation, following DESIGN.md.
  *
- * The scrolled state is a CSS class toggled by a passive scroll listener rather
- * than a GSAP timeline: it is a two-state colour and border change, and a CSS
- * transition does it with no JavaScript on the animation frame.
+ * A 64px sticky bar on the page canvas: wordmark and section links at the start,
+ * the pill search field in the centre, and a right cluster ending in the single
+ * accent-coloured call to action. The accent appears exactly once here — it is
+ * the system's only saturated colour and is reserved for primary actions.
+ *
+ * The bar carries a hairline bottom rule on inner pages and none on the home
+ * hero, so the hero reads as one continuous surface.
  */
 export function SiteHeader({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const t = getDictionary(locale).nav;
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   const links = [
     { href: `/${locale}/explore`, label: t.explore },
@@ -40,69 +34,67 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   ];
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const onHome = pathname === `/${locale}`;
 
   return (
     <>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[80] focus:rounded focus:bg-accent focus:px-4 focus:py-2 focus:text-[var(--on-accent)]"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-[var(--on-accent)]"
       >
         {t.skipToContent}
       </a>
 
       <header
-        className={cn(
-          "sticky top-0 z-50 border-b transition-colors duration-200",
-          scrolled
-            ? "border-line bg-canvas/95 backdrop-blur-md"
-            : "border-transparent bg-canvas",
-        )}
+        // No rule on the home hero; a hairline everywhere else.
+        className={`sticky top-0 z-50 border-b bg-canvas ${
+          onHome ? "border-transparent" : "border-line"
+        }`}
       >
-        <div className="mx-auto flex h-16 max-w-frame items-center gap-3 px-gutter">
+        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-gutter">
           <Link
             href={`/${locale}`}
             // The wordmark is a Latin brand mark; without an explicit direction
             // it renders as ".nawa" on Arabic pages.
             dir="ltr"
-            className="text-lg font-semibold tracking-[-.04em]"
+            className="shrink-0 text-xl font-bold tracking-[-.04em] text-accent"
             aria-label="Nawa"
           >
-            nawa<span className="text-accent">.</span>
+            nawa<span className="text-ink">.</span>
           </Link>
 
-          <nav className="ms-6 hidden items-center gap-1 lg:flex" aria-label={t.primary}>
+          <nav className="ms-2 hidden items-center lg:flex" aria-label={t.primary}>
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 aria-current={isActive(link.href) ? "page" : undefined}
-                className={cn(
-                  "rounded px-3 py-2 text-sm transition-colors",
-                  isActive(link.href)
-                    ? "text-accent"
-                    : "text-muted hover:text-ink",
-                )}
+                className="pin-nav-link"
               >
                 {link.label}
               </Link>
             ))}
           </nav>
 
-          <div className="ms-auto flex items-center gap-1">
-            <Link
-              href={`/${locale}/explore`}
-              className="tap-target hidden size-10 place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-ink sm:grid dark:hover:bg-white/10"
-              aria-label={t.search}
-            >
-              <Search className="size-[1.15rem]" aria-hidden />
-            </Link>
+          {/* Centre column. Hidden on mobile, where search lives in the bottom
+              navigation instead of competing for the 320px bar. */}
+          <div className="mx-2 hidden min-w-0 flex-1 md:block">
+            <Suspense fallback={<div className="h-12 rounded-full bg-surface-2" />}>
+              <HeaderSearch locale={locale} />
+            </Suspense>
+          </div>
+
+          <div className="ms-auto flex shrink-0 items-center gap-1 md:ms-0">
             <div className="hidden sm:block">
               <LocaleSwitch locale={locale} />
             </div>
             <ThemeToggle locale={locale} />
-            <Button asChild size="sm" variant="signal" className="ms-1 hidden lg:inline-flex">
-              <Link href={`/${locale}/contact`}>{t.contact}</Link>
-            </Button>
+            <Link
+              href={`/${locale}/contact`}
+              className="ms-1 hidden h-10 items-center rounded-full bg-accent px-4 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-accent-hover lg:inline-flex"
+            >
+              {t.contact}
+            </Link>
             <div className="lg:hidden">
               <MenuSheet locale={locale} />
             </div>

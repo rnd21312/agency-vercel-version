@@ -105,7 +105,7 @@ export default async function ArticlePage({
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <article className="discovery mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
+    <article className="mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
       {isPreview ? (
         <p
           role="status"

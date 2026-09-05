@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -22,26 +23,47 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
         title={t.services.title}
         description={t.services.description}
       />
-      <section className="page-shell pb-32">
-        <div className="mx-auto max-w-frame">
+      <section className="page-shell section-space">
+        <div className="mx-auto max-w-[1280px]">
           {services.length === 0 ? (
-            <p className="text-muted">{t.services.empty}</p>
+            <p className="rounded-[var(--radius-pin-lg,32px)] bg-surface-2 p-10 text-center text-muted">
+              {t.services.empty}
+            </p>
           ) : (
-            services.map((service, index) => (
-              <Link
-                key={service.id}
-                href={`/${locale}/services/${service.slug}`}
-                className="group grid gap-5 border-t border-line py-9 md:grid-cols-[5rem_1fr_1fr_auto]"
-              >
-                <span className="text-xs text-muted">{String(index + 1).padStart(2, "0")}</span>
-                <h2 className="text-4xl tracking-[-.055em] md:text-6xl">{service.name}</h2>
-                <p className="max-w-lg text-muted">{service.summary}</p>
-                <ArrowUpRight
-                  className="size-6 transition-transform group-hover:rotate-45"
-                  aria-hidden
-                />
-              </Link>
-            ))
+            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {services.map((service) => (
+                <li key={service.id}>
+                  <Link
+                    href={`/${locale}/services/${service.slug}`}
+                    className="pin-tile group flex h-full flex-col"
+                  >
+                    <span className="relative block aspect-[4/3] w-full overflow-hidden">
+                      {service.cover ? (
+                        <Image
+                          src={service.cover.url}
+                          alt=""
+                          fill
+                          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-105"
+                        />
+                      ) : null}
+                    </span>
+                    <span className="flex flex-1 flex-col p-5">
+                      <span className="text-xl font-bold leading-tight">{service.name}</span>
+                      {service.summary ? (
+                        <span className="prose-body mt-2 text-sm text-muted">
+                          {service.summary}
+                        </span>
+                      ) : null}
+                      <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent">
+                        {t.services.deliver}
+                        <ArrowUpRight className="size-4" aria-hidden />
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </section>

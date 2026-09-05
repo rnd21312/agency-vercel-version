@@ -82,9 +82,7 @@ export default async function ExplorePage({
   ]);
 
   return (
-    /* `.discovery` swaps in the DESIGN.md token set for this surface only; the
-       marketing pages keep the studio palette. */
-    <div className="discovery">
+    <>
       <div className="mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
         <header className="mb-8">
           <h1 className="pin-display max-w-[16ch] text-balance">{t.title}</h1>
@@ -160,7 +158,7 @@ export default async function ExplorePage({
           </section>
         ) : null}
       </div>
-    </div>
+    </>
   );
 }
 

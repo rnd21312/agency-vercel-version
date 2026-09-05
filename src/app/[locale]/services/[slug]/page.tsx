@@ -4,7 +4,6 @@ import { ArrowUpRight } from "lucide-react";
 
 import { isLocale } from "@/lib/i18n";
 import { getDictionary } from "@/lib/dictionary";
-import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/page-hero";
 import { getServiceBySlug } from "@/lib/repos/site";
 import { sanitizeRichText } from "@/lib/sanitize";
@@ -28,27 +27,27 @@ export default async function ServicePage({
       <PageHero eyebrow={t.services.eyebrow} title={service.name} description={service.summary} />
 
       {service.body ? (
-        <section className="page-shell pb-16">
+        <section className="page-shell section-space">
           <div
-            className={`mx-auto ${PROSE}`}
+            className={`mx-auto max-w-[68ch] ${PROSE}`}
             // Editor-authored, sanitised on write and again here on read.
             dangerouslySetInnerHTML={{ __html: sanitizeRichText(service.body) }}
           />
         </section>
       ) : null}
 
-      <section className="page-shell section-space">
-        <div className="mx-auto max-w-frame text-center">
-          <p className="eyebrow text-accent">{t.services.startTogether}</p>
-          <h2 className="mx-auto mt-5 max-w-4xl text-[clamp(3rem,7vw,7rem)] leading-[.94] tracking-[-.07em]">
-            {t.services.together}
-          </h2>
-          <Button asChild variant="signal" size="lg" className="mt-10">
-            <Link href={`/${locale}/contact`}>
-              {t.nav.contact}
-              <ArrowUpRight className="size-4" aria-hidden />
-            </Link>
-          </Button>
+      <section className="pin-cta-strip">
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-6">
+          <div>
+            <p className="eyebrow">{t.services.startTogether}</p>
+            <h2 className="section-title mt-3 max-w-[20ch] text-balance">
+              {t.services.together}
+            </h2>
+          </div>
+          <Link href={`/${locale}/contact`} className="pin-button pin-button-primary">
+            {t.nav.contact}
+            <ArrowUpRight className="size-4" aria-hidden />
+          </Link>
         </div>
       </section>
     </>

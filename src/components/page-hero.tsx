@@ -1,6 +1,29 @@
-import { MotionReveal } from "@/components/motion-reveal";
-
-export function PageHero({ eyebrow, title, description }: { eyebrow: string; title: string; description?: string }) {
-  return <section className="page-shell page-intro"><div className="mx-auto max-w-frame"><MotionReveal><p className="eyebrow text-signal">{eyebrow}</p><h1 className="display mt-7 max-w-[12ch] text-balance">{title}</h1>{description && <p className="mt-10 max-w-2xl text-lg leading-relaxed text-muted md:ms-[38%] md:text-xl">{description}</p>}</MotionReveal></div></section>;
+/**
+ * Shared page hero.
+ *
+ * Centred display headline on the soft surface, matching the home hero, so
+ * every top-level page opens the same way.
+ */
+export function PageHero({
+  eyebrow,
+  title,
+  description,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <section className="bg-surface px-gutter pb-10 pt-12 text-center md:pb-14 md:pt-20">
+      <div className="mx-auto max-w-[1280px]">
+        <p className="eyebrow text-accent">{eyebrow}</p>
+        <h1 className="display mx-auto mt-4 max-w-[18ch] text-balance">{title}</h1>
+        {description ? (
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted">
+            {description}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
 }
-

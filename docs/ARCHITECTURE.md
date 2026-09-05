@@ -105,13 +105,18 @@ an editor published ever appeared on them. They now go through
 `lib/dictionary.ts`, which is where chrome belongs — a section heading is not
 content an editor should have to manage.
 
-**Two visual systems, scoped.** The content-discovery surfaces — Explore, the
-project viewer, the blog archive and the article page — carry the system in
+**Two visual systems, scoped.** The whole public site carries the system in
 `DESIGN.md`: warm-cream chrome, a column masonry of 16px-radius cards at 8px
-gutters, pill chips, and a single saturated accent. It is applied through a
-`.discovery` class that redefines the existing semantic tokens, so the
-components inside need no per-surface classes and the marketing pages keep the
-dark-blue and purple system unchanged.
+gutters, pill chips, boxed form fields, and a single saturated accent reserved
+for primary actions. It is applied through a `.pin-theme` class on the public
+layout that redefines the existing semantic tokens, so components need no
+per-surface classes and work unchanged in both systems. The dashboard sits
+outside that subtree and keeps its own dark-blue and purple system.
+
+Two things had to be plain CSS rather than utilities, both for the same reason:
+a generated `text-canvas` utility does not pick up the scoped redefinition, so
+the active nav pill rendered black on black. `.pin-nav-link` and the form-field
+rules reference the custom properties directly instead.
 
 **One editorial vocabulary.** The sanitiser allowlist, the TipTap extension set
 and the public `PROSE` typography classes describe the same set of elements, so

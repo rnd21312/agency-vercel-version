@@ -115,24 +115,22 @@ body {
 }
 
 
-/* ------------------------------------------------ discovery surface theme
+/* ---------------------------------------------------- public site theme
 
-  The content-discovery pages - Explore, the project viewer, the blog archive
-  and the article page - follow the design system in DESIGN.md: a quiet
+  The whole public site follows the design system in DESIGN.md: a quiet
   warm-cream chrome that gets out of the photography's way, a masonry grid of
   fully-rounded cards, pill chips, and a single saturated accent reserved for
   primary actions.
 
-  It is scoped to `.discovery` rather than applied globally on purpose: the
-  marketing pages (home, services, studio) keep the dark-blue and purple system,
-  and only these four surfaces adopt the discovery chrome. Because every token
-  below is a redefinition of an existing semantic name, the components inside
-  need no discovery-specific classes.
+  It is a class rather than `:root` because the dashboard is deliberately
+  excluded - the CMS keeps its own dark-blue and purple system. Every token
+  below redefines an existing semantic name, so components inside need no
+  theme-specific classes and work unchanged in both.
 
   Typography follows DESIGN.md's own substitution note: the source face is
   proprietary, so Inter is used with the display tracking the system specifies.
 */
-.discovery {
+.pin-theme {
   color-scheme: light;
 
   --canvas: #ffffff;
@@ -164,7 +162,7 @@ body {
   color: var(--ink);
 }
 
-.dark .discovery {
+.dark .pin-theme {
   color-scheme: dark;
 
   --canvas: #16161a;
@@ -233,6 +231,78 @@ html[dir="rtl"] .pin-display,
 html[dir="rtl"] .pin-heading {
   letter-spacing: 0;
   line-height: 1.35;
+}
+
+/* Form fields on the public site.
+
+   DESIGN.md specifies boxed 16px-radius inputs with a 1px border, not the
+   underline style the shared components ship. Overriding here rather than in
+   `components/ui/input.tsx` keeps the dashboard - which sits outside
+   `.pin-theme` and keeps the editorial underline - completely untouched.
+
+   The focused state is the system's double ring: a 2px ink border with a 4px
+   outer outline, which stays visible against every surface in both themes. */
+.pin-theme input:not([type="checkbox"]):not([type="radio"]),
+.pin-theme textarea,
+.pin-theme select {
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pin, 16px);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.pin-theme textarea {
+  min-height: 8rem;
+}
+
+.pin-theme input:not([type="checkbox"]):not([type="radio"]):focus,
+.pin-theme textarea:focus,
+.pin-theme select:focus {
+  outline: 4px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+
+/* The header search is a pill by design, so it opts out of the box treatment.
+   The `:not()` guards are repeated to out-weigh the rule above, which would
+   otherwise win on specificity and square the field off. */
+.pin-theme form[role="search"] input:not([type="checkbox"]):not([type="radio"]) {
+  border-radius: 9999px;
+  border-color: transparent;
+  background: var(--surface-2);
+  padding-inline: 2.75rem;
+}
+
+.pin-theme form[role="search"] input:not([type="checkbox"]):not([type="radio"]):focus {
+  background: var(--canvas);
+  border-color: var(--ink);
+}
+
+/* Primary-nav link. Plain CSS rather than utilities because the active state
+   inverts to the theme's canvas colour, and a generated `text-canvas` utility
+   does not pick up the scoped redefinition - which rendered the label black on
+   black. */
+.pin-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 9999px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  transition: background-color 150ms ease;
+}
+
+.pin-nav-link:hover {
+  background: var(--surface-2);
+}
+
+.pin-nav-link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--canvas);
 }
 
 /* Pill chip. Active flips fully inverted, per the system. */
@@ -352,6 +422,118 @@ video {
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+
+/* ---------------------------------------- public-site type and rhythm
+
+  Retunes the shared layout and typography classes to the DESIGN.md scale
+  inside `.pin-theme` only. Doing it here rather than on every page means the
+  marketing pages, Explore, the blog and the project viewer all pick up the
+  system without per-page classes, and the dashboard keeps its own scale.
+*/
+
+/* display-xl: 70px / 600 / 1.1 / -1.2px, scaled down the breakpoint stack. */
+.pin-theme .display {
+  font-size: clamp(2.25rem, 6vw, 4.375rem);
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+  font-weight: 600;
+}
+
+/* display-lg: 44px / 700 / 1.15 / -0.8px. */
+.pin-theme .section-title {
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  font-weight: 700;
+}
+
+/* Negative tracking damages Arabic letter joins, so it is reset. */
+html[dir="rtl"] .pin-theme .display,
+html[dir="rtl"] .pin-theme .section-title {
+  letter-spacing: 0;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.pin-theme .eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+/* Universal 64px section rhythm, tightening on small screens. */
+.pin-theme .section-space {
+  padding-block: clamp(2rem, 6vw, 4rem);
+}
+
+.pin-theme .page-intro {
+  padding-block: clamp(2.5rem, 7vw, 4rem) clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.pin-theme .page-shell {
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+/* feature-card: canvas surface, 16px radius, 32px padding, paired with a
+   portrait image. `-soft` is the cream variant that breaks up a run of them. */
+.pin-feature {
+  border-radius: var(--radius-pin, 16px);
+  background: var(--canvas);
+  padding: clamp(1.25rem, 4vw, 2rem);
+}
+
+.pin-feature-soft {
+  background: var(--surface-2);
+}
+
+/* category-tile: a small square thumbnail with a label beneath. */
+.pin-tile {
+  border-radius: var(--radius-pin, 16px);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+/* The one dark strip in the system, used for a closing call to action. */
+.pin-cta-strip {
+  background: var(--brand);
+  color: var(--on-brand);
+  padding: clamp(2rem, 6vw, 3rem) clamp(1rem, 4vw, 2rem);
+}
+
+/* Primary and secondary buttons: 16px radius, never sharp, never pill except
+   for chips and circular controls. */
+.pin-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding-inline: 1.25rem;
+  border-radius: var(--radius-pin, 16px);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 150ms ease;
+}
+
+.pin-button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pin-button-primary:hover {
+  background: var(--accent-hover);
+}
+
+.pin-button-secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pin-button-secondary:hover {
+  background: var(--accent-soft);
 }
 
 /* ------------------------------------------------------------ typography */

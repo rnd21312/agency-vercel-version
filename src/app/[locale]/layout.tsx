@@ -23,7 +23,9 @@ export default async function LocaleLayout({
   return (
     // `lang` and `dir` live on <html> (set in the root layout from the proxy
     // header) so portalled UI inherits them too. Nothing directional here.
-    <div className="flex min-h-dvh flex-col">
+    // `pin-theme` applies the DESIGN.md token set to the whole public site.
+    // The dashboard sits outside this subtree and keeps its own system.
+    <div className="pin-theme flex min-h-dvh flex-col">
       <SiteHeader locale={locale} />
       <main id="main" className="pb-bottom-nav flex-1">
         {children}

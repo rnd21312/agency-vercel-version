@@ -25,27 +25,27 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
       />
 
       <section className="page-shell section-space">
-        <div className="mx-auto max-w-frame">
+        <div className="mx-auto max-w-[1280px]">
           <p className="eyebrow text-accent">{t.studio.people}</p>
-          <h2 className="section-title mt-5">{t.studio.team}</h2>
+          <h2 className="section-title mt-3">{t.studio.team}</h2>
           {team.length === 0 ? (
             <p className="mt-8 text-muted">{t.studio.empty}</p>
           ) : (
-            <div className="mt-16 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4">
+            <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
               {team.map((person) => (
                 <MotionReveal key={person.id}>
-                  <div className="relative aspect-[3/4] overflow-hidden rounded-media bg-surface-2">
+                  <div className="relative aspect-[3/4] overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface-2">
                     {person.photo ? (
                       <Image
                         src={person.photo.url}
                         alt={person.photo.alt || person.name}
                         fill
                         sizes="(min-width: 1024px) 25vw, 50vw"
-                        className="object-cover grayscale transition duration-700 hover:grayscale-0"
+                        className="object-cover transition-transform duration-500 motion-safe:hover:scale-105"
                       />
                     ) : null}
                   </div>
-                  <h3 className="mt-4 text-xl">{person.name}</h3>
+                  <h3 className="mt-4 text-lg font-bold">{person.name}</h3>
                   <p className="text-sm text-muted">{person.role}</p>
                 </MotionReveal>
               ))}
@@ -55,14 +55,14 @@ export default async function StudioPage({ params }: { params: Promise<{ locale:
       </section>
 
       {faqs.length > 0 ? (
-        <section className="page-shell pb-32">
-          <div className="mx-auto max-w-frame">
+        <section className="page-shell section-space">
+          <div className="mx-auto max-w-[1280px]">
             <h2 className="section-title">FAQ</h2>
-            <dl className="mt-10 max-w-3xl">
+            <dl className="mt-8 max-w-3xl">
               {faqs.map((faq) => (
-                <div key={faq.id} className="border-t border-line py-6">
-                  <dt className="text-xl">{faq.question}</dt>
-                  <dd className="mt-2 text-muted">{faq.answer}</dd>
+                <div key={faq.id} className="pin-feature pin-feature-soft mb-3">
+                  <dt className="text-lg font-bold">{faq.question}</dt>
+                  <dd className="prose-body mt-2 text-muted">{faq.answer}</dd>
                 </div>
               ))}
             </dl>

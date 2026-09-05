@@ -388,6 +388,34 @@ deduplicated view count that stores nothing identifying.
   - **AC:** 6 integration tests covering published-only visibility, featured
     then newest ordering, the limit, inactive filtering and locale fallback.
 
+## B2.13 DESIGN.md across the whole public site — DONE
+
+- [x] Promote the theme from four surfaces to the whole public site
+  - **AC:** `.pin-theme` moved onto the public layout; the four per-page
+    wrappers were removed. The dashboard sits outside that subtree and is
+    untouched, verified by loading it after the change.
+- [x] Primary navigation rebuilt to the system
+  - **AC:** 64px bar, wordmark, section links as pills, centred 48px pill search
+    that submits to Explore with the query in the URL, and exactly one accent
+    action. Hairline rule on inner pages, none on the home hero.
+- [x] Home page rebuilt to the two-mode structure
+  - **AC:** Display hero, service category tiles, alternating feature rows,
+    the masonry, real-clients rail, testimonials, latest articles, one dark
+    closing strip. Feature imagery capped at 4:5 / 20rem after it measured
+    740px tall on a 1440px viewport.
+- [x] Services, service detail, studio, contact, page hero, footer and bottom
+      navigation moved to the same vocabulary
+  - **AC:** 16px radii, pill chips, cream surfaces, 64px section rhythm,
+    four-column footer on a hairline rule.
+- [x] Form fields boxed per the system without touching the dashboard
+  - **AC:** Scoped to `.pin-theme`, so the CMS keeps its editorial underline
+    fields. Verified: public fields 16px radius / 44px min height, header
+    search stays a pill.
+- [x] Contrast defect found and fixed during verification
+  - **AC:** The active nav item rendered black on black because the generated
+    `text-canvas` utility does not pick up the scoped token. Replaced with a
+    plain-CSS `.pin-nav-link` rule; measured white on black afterwards.
+
 ## Not verified on this machine
 
 - [!] Playwright + axe end-to-end suite

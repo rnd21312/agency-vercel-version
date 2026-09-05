@@ -45,9 +45,9 @@ export function BottomNav({ locale }: { locale: Locale }) {
   return (
     <nav
       aria-label={t.mobilePrimary}
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 backdrop-blur-md lg:hidden"
     >
-      <ul className="mx-auto flex max-w-frame">
+      <ul className="mx-auto flex max-w-[1280px]">
         {items.map((item) => {
           const active = item.exact
             ? pathname === item.match
@@ -61,7 +61,7 @@ export function BottomNav({ locale }: { locale: Locale }) {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   // 44px minimum touch target in both directions.
-                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] transition-colors",
+                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition-colors",
                   active ? "text-accent" : "text-muted",
                 )}
               >

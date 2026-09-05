@@ -83,7 +83,7 @@ export default async function BlogArchive({
   const items = featured ? result.items.filter((post) => post.id !== featured.id) : result.items;
 
   return (
-    <div className="discovery">
+    <>
     <div className="mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
       <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -131,6 +131,6 @@ export default async function BlogArchive({
         basePath={`/${locale}/blog`}
       />
     </div>
-    </div>
+    </>
   );
 }
