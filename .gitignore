@@ -6,3 +6,4 @@ node_modules
 .pglite
 test-results
 playwright-report
+.pglite-e2e

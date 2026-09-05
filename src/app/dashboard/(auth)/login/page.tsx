@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; reset?: string }>;
 }) {
-  const { next } = await searchParams;
+  const { next, reset } = await searchParams;
   const target = safeRedirectPath(next, "/dashboard");
 
   // A valid session skips the form entirely.
@@ -31,6 +31,14 @@ export default async function LoginPage({
             Use the account an administrator created for you.
           </p>
         </div>
+        {reset ? (
+          <p
+            role="status"
+            className="mb-6 rounded-md border border-success/40 bg-success/10 p-3 text-sm text-success"
+          >
+            Your password has been changed. Sign in with the new one.
+          </p>
+        ) : null}
         <LoginForm next={target} />
       </div>
     </main>

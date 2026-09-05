@@ -51,6 +51,13 @@ const schema = z.object({
   POSTHOG_PROJECT_ID: z.string().optional(),
   POSTHOG_API_KEY: z.string().optional(),
 
+  /**
+   * Shared secret for the scheduled-jobs endpoint. Without it the endpoint
+   * refuses every request rather than defaulting to open: an unauthenticated
+   * publish trigger would let anyone push scheduled content live early.
+   */
+  CRON_SECRET: z.string().min(16).optional(),
+
   /** Error monitoring adapter. `console` writes structured logs to stdout. */
   ERROR_REPORTER: z.enum(["console", "sentry"]).default("console"),
   SENTRY_DSN: z.string().optional(),

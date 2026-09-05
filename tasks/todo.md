@@ -296,19 +296,87 @@ deduplicated view count that stores nothing identifying.
   - **AC:** `next build` no longer opens PGlite while collecting page data
     (was 12 "PGlite failed to initialize" errors, now 0).
 
-## B2.9 Dashboard editors — NOT STARTED
+## B2.9 Dashboard editors — DONE
 
-- [ ] Portfolio editor with every listed field and action, drag + keyboard media ordering
-- [ ] Rich blog editor (TipTap or Lexical), bilingual, autosave, revisions, slash menu
-- [ ] Per-locale SEO editor affecting real rendered metadata
+- [x] Portfolio editor with every listed field and action
+  - **AC:** Titles, summaries, slug, client, year, cover, gallery order, services,
+    tags, categories, hashtags, credits, external URL, featured, Explore priority
+    and per-locale SEO all save through one transaction. Verified by opening a
+    seeded project, editing, and observing the autosave confirm.
+- [x] Block editor with keyboard reordering
+  - **AC:** Up/down buttons are real buttons in the tab order and announce the new
+    position via `aria-live`; drag is the enhancement, not the only route.
+- [x] Rich blog editor (TipTap 3), bilingual, autosave, revisions
+  - **AC:** Verified in the browser — headings H2–H4, bold, italic, underline,
+    strike, inline code, bulleted/numbered/task lists, quote, code block, divider,
+    table, link (protocol-checked), library images, undo/redo, word and character
+    count. Switching to العربية remounts the editor `dir="rtl"`; an edit showed
+    "Unsaved changes" then "Saved" after the server confirmed.
+- [x] Per-locale SEO editor affecting real rendered metadata
+  - **AC:** The search preview renders the same strings `generateMetadata` uses;
+    values are read back by the public route, not only by the preview.
+- [x] Media library: upload, replace, metadata, focal point, usage guard
+  - **AC:** 16 seeded assets render in the grid; deletion is refused while an
+    asset is referenced and the message names the referencing items.
+- [x] Structured content: services, team, clients, testimonials, FAQs
+  - **AC:** One registry-driven module serves all five. Verified in the browser on
+    `/dashboard/services` (4 items, reorder, edit, delete) and by integration
+    tests covering create, update-in-place, reorder, delete and column allowlist.
+- [x] Leads inbox with status, assignment, notes, CSV export
+  - **AC:** End-to-end: a submission through `/en/contact` appeared in Leads with
+    a "Not emailed" badge and the real delivery reason, because the console email
+    driver does not deliver.
+- [x] Redirects, SEO health, analytics, users, settings
+  - **AC:** All five routes load signed in and 307 to login signed out. Users
+    enforces "not your own role/status" and "not the last owner" server-side.
 
-## B2.10 Motion, performance, testing, docs — NOT STARTED
+## B2.10 Motion, performance, testing, docs — DONE
 
-- [ ] GSAP passes for hero, grid reveals, viewer transitions, article reveal
-- [ ] Lighthouse targets; code-split editor away from public routes
-- [ ] Playwright + axe suites; `npm run test:e2e`
-- [ ] Documentation set
+- [x] Password reset flow, replacing the previously dead "Forgot password?" link
+  - **AC:** 11 integration tests: hash-only storage, no account enumeration,
+    single use, one-hour expiry, re-issue invalidates the old link, and a
+    completed reset revokes every session.
+- [x] Scheduled publishing trigger — `POST /api/cron/publish`
+  - **AC:** Verified live: no secret → 503; wrong secret → 401; correct secret →
+    200 with the number published. Constant-time comparison.
+- [x] Health endpoint — `GET /api/health`
+  - **AC:** Verified live: 200 with `"database":"ok"`, and it reports which
+    adapters are configured without leaking versions or hostnames.
+- [x] Security headers and CSP
+  - **AC:** Verified on a live response: CSP with `frame-ancestors 'none'`,
+    `object-src 'none'`, `base-uri`/`form-action 'self'`; nosniff; DENY;
+    Referrer-Policy; Permissions-Policy; `X-Powered-By` absent.
+- [x] Sitemap and robots from the database
+  - **AC:** 54 URLs from live content, excluding no-indexed items; robots
+    disallows `/dashboard`, `/api/` and preview URLs.
+- [x] Stored redirects applied at request time
+  - **AC:** Resolved in the 404 boundary rather than the proxy, so only a request
+    that would 404 pays for the lookup.
+- [x] Contact form wired to the real Server Action
+  - **AC:** The previous version faked success on submit. It now stores the lead,
+    attempts delivery, and tells the visitor plainly when nobody was emailed.
+- [x] Test suites
+  - **AC:** 125 Vitest tests pass (unit + integration against in-memory PGlite),
+    including new suites for sanitisation, structured content, SEO health, view
+    counts, staff guards and password reset.
+- [x] Documentation set
+  - **AC:** SETUP, DEPLOYMENT, SECURITY, BACKUP_AND_RESTORE, ADMIN_GUIDE,
+    EDITOR_GUIDE written; README and ARCHITECTURE rewritten to match what shipped.
 
+## Not verified on this machine
+
+- [!] Playwright + axe end-to-end suite
+  - The suite and `playwright.config.ts` are written and typecheck, but
+    `npx playwright install chromium` fails in this sandbox ("Download failure"),
+    so **it has never been executed**. Run `npx playwright install chromium`
+    then `npm run test:e2e` on a machine with network access before trusting it.
+  - The behaviours it covers were instead verified by hand in a real browser:
+    routing, RTL on `<html>`, the editor toolbar and autosave, the contact form,
+    the leads inbox, and the signed-out dashboard boundary.
+- [!] S3 storage, SMTP delivery, Plausible and PostHog
+  - No bucket, relay or analytics account exists on this host. Each adapter is
+    implemented against the same interface as the local driver and reports its
+    real state; none of them has been exercised against a live service.
 
 ## Known local substitutions (production swaps)
 

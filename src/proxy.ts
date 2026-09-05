@@ -14,6 +14,12 @@ import { NextResponse, type NextRequest } from "next/server";
  * forged cookie would sail past it.
  */
 
+const PUBLIC_DASHBOARD_PATHS = [
+  "/dashboard/login",
+  "/dashboard/forgot-password",
+  "/dashboard/reset-password",
+];
+
 const SESSION_COOKIES = [
   "authjs.session-token",
   "__Secure-authjs.session-token",
@@ -29,10 +35,12 @@ export function proxy(request: NextRequest) {
   const id = requestId(request);
 
   const isDashboard = pathname.startsWith("/dashboard");
-  const isLogin = pathname.startsWith("/dashboard/login");
+  // The signed-out screens: reachable without a session, and skipped when one
+  // already exists.
+  const isPublicAuthScreen = PUBLIC_DASHBOARD_PATHS.some((path) => pathname.startsWith(path));
   const hasSessionCookie = SESSION_COOKIES.some((name) => request.cookies.has(name));
 
-  if (isDashboard && !isLogin && !hasSessionCookie) {
+  if (isDashboard && !isPublicAuthScreen && !hasSessionCookie) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard/login";
     url.search = "";
@@ -42,8 +50,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Already signed in and visiting the login screen: send them onward.
-  if (isLogin && hasSessionCookie) {
+  // Already signed in and visiting a signed-out screen: send them onward.
+  if (isPublicAuthScreen && hasSessionCookie) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";
@@ -58,6 +66,10 @@ export function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nawa-locale", locale);
+  // Published so the 404 boundary can look up a stored redirect for the path
+  // that missed. Doing the lookup there rather than here keeps the redirect
+  // table off the hot path: only a request that would 404 pays for a query.
+  requestHeaders.set("x-nawa-path", `${pathname}${search}`);
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("x-request-id", id);

@@ -25,8 +25,10 @@ import {
   setLeadStatus,
 } from "@/lib/repos/admin/leads";
 import { deleteRedirect, upsertRedirect } from "@/lib/repos/admin/redirects";
+import { getUser, otherOwnerCount, setUserRole, setUserStatus } from "@/lib/repos/admin/users";
+import { revokeAllSessions } from "@/lib/auth/session";
 import { SETTINGS_SCHEMA, setSetting, type SettingKey } from "@/lib/repos/settings";
-import type { LeadStatus } from "@/db/schema";
+import type { LeadStatus, Role, UserStatus } from "@/db/schema";
 
 /* ---------------------------------------------------------------- media */
 
@@ -324,5 +326,92 @@ export async function saveSettingsAction(input: unknown): Promise<ActionResult<v
 
     revalidateSiteContent("settings");
     return ok(undefined);
+  });
+}
+
+/* ------------------------------------------------------------ staff users */
+
+/**
+ * Role and status changes for staff accounts.
+ *
+ * Two rules are enforced here rather than in the UI, because the UI is only a
+ * courtesy: nobody may change their own role or status (which would let an
+ * admin promote themselves out of every check), and the last active owner can
+ * never be demoted or suspended (which would lock the owner-only settings away
+ * from everyone permanently).
+ */
+export async function setUserRoleAction(id: string, role: string): Promise<ActionResult<void>> {
+  return runAction("user.role", async () => {
+    const allowed: Role[] = ["owner", "admin", "editor", "author", "seo", "viewer"];
+    if (!allowed.includes(role as Role)) return fail("Unknown role.");
+
+    const target = await getUser(id);
+    if (!target) return fail("That account no longer exists.");
+
+    const user = await requirePermission("update", "user", { targetRole: target.role });
+    if (user.id === id) return fail("You cannot change your own role.");
+    if (target.role === "owner" && role !== "owner" && (await otherOwnerCount(id)) === 0) {
+      return fail("This is the last owner. Promote another owner first.");
+    }
+
+    await setUserRole(id, role as Role);
+    await recordAudit({
+      actorId: user.id,
+      action: "user.role",
+      entityType: "user",
+      entityId: id,
+      summary: `Changed ${target.email} from ${target.role} to ${role}`,
+    });
+    revalidatePath("/dashboard/users");
+    return ok(undefined);
+  });
+}
+
+export async function setUserStatusAction(id: string, status: string): Promise<ActionResult<void>> {
+  return runAction("user.status", async () => {
+    const allowed: UserStatus[] = ["invited", "active", "suspended"];
+    if (!allowed.includes(status as UserStatus)) return fail("Unknown status.");
+
+    const target = await getUser(id);
+    if (!target) return fail("That account no longer exists.");
+
+    const user = await requirePermission("update", "user", { targetRole: target.role });
+    if (user.id === id) return fail("You cannot change your own status.");
+    if (target.role === "owner" && status !== "active" && (await otherOwnerCount(id)) === 0) {
+      return fail("This is the last active owner. Promote another owner first.");
+    }
+
+    await setUserStatus(id, status as UserStatus);
+
+    // Suspension must take effect immediately, not at the next token refresh.
+    if (status !== "active") await revokeAllSessions(id);
+
+    await recordAudit({
+      actorId: user.id,
+      action: "user.status",
+      entityType: "user",
+      entityId: id,
+      summary: `Set ${target.email} to ${status}${status !== "active" ? " and signed them out" : ""}`,
+    });
+    revalidatePath("/dashboard/users");
+    return ok(undefined);
+  });
+}
+
+export async function revokeUserSessionsAction(id: string): Promise<ActionResult<number>> {
+  return runAction("user.revoke", async () => {
+    const target = await getUser(id);
+    if (!target) return fail("That account no longer exists.");
+    const user = await requirePermission("update", "user", { targetRole: target.role });
+    const count = await revokeAllSessions(id);
+    await recordAudit({
+      actorId: user.id,
+      action: "user.sessions.revoked",
+      entityType: "user",
+      entityId: id,
+      summary: `Signed ${target.email} out of ${count} session${count === 1 ? "" : "s"}`,
+    });
+    revalidatePath("/dashboard/users");
+    return ok(count);
   });
 }

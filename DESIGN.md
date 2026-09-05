@@ -11,51 +11,101 @@ The captures were used for analysis only and are not redistributed. No third-par
 
 ## Design Summary
 
-Build an original editorial agency experience with calm confidence. Pages should feel like directed scenes rather than stacked marketing blocks: oversized statements, tight navigation, purposeful empty space, kinetic project media, and strong transitions. The public site combines this experiential layer with a clear service, portfolio, team, client, insight, and contact architecture.
+An original editorial agency experience with calm confidence. Pages read as
+directed scenes rather than stacked marketing blocks: oversized statements,
+tight navigation, purposeful empty space, kinetic project media, and clear
+transitions.
 
-The visual identity is **Nawa Studio** (working name): warm mineral neutrals, electric coral, ink black, and cool periwinkle. English is LTR and Arabic is RTL. Both directions must feel composed rather than mirrored as an afterthought.
+The identity is **Nawa Studio** (working name). The palette is a modern,
+credible business set: dark blue for authority, pastel grey for calm surfaces,
+and a restrained purple reserved for important actions and active states. Purple
+is an accent, never the dominant page colour.
+
+English is LTR and Arabic is RTL. Both directions are composed, not mirrored as
+an afterthought.
 
 ## Observed Reference Signals
 
+References were used for *principles only*. No third-party logo, copy, image,
+layout or trademark is part of this project.
+
 ### Temis
 
-- White editorial canvas, near-black typography, small orange accent.
-- Business-first page order: positioning, client proof, services, work, recognition, metrics, team, testimonials, FAQ, contact.
+- White editorial canvas, near-black typography, small accent.
+- Business-first page order: positioning, client proof, services, work,
+  recognition, team, testimonials, FAQ, contact.
 - Large but approachable headings and clear conversion actions.
 
 ### Noomo
 
-- Pale periwinkle scene background with black neo-grotesk/display type.
-- Full-viewport presentation, minimal global navigation, very large narrative copy.
-- Motion-led storytelling and project/recognition lists that behave more like an exhibition than a conventional card grid.
-- Motion is structural: reveals, masking, scroll progress, media scaling, and route transitions.
+- Full-viewport presentation, minimal global navigation, very large narrative
+  copy.
+- Motion as structure: reveals, masking, scroll progress, media scaling.
+- Project lists that behave more like an exhibition than a card grid.
 
 ## Design Tokens
 
-### Colors
+Components must use the semantic variables, never raw hex. The names describe
+role, not appearance, which is what lets one component serve both themes.
 
-- `canvas`: `#F3F0E8` warm mineral
-- `ink`: `#121116` near black
-- `mist`: `#D8E0F2` cool periwinkle
-- `signal`: `#FF5A36` electric coral
-- `acid`: `#D7F45B` selective highlight
-- `line`: color-mix of ink at 16%
-- Dark mode swaps canvas/ink while muting image luminance slightly.
+### Light theme
+
+| Token | Value | Role |
+| --- | --- | --- |
+| `--canvas` | `#F4F5F8` | Page ground |
+| `--surface` | `#FFFFFF` | Raised surface, cards, inputs |
+| `--surface-2` | `#E8EAF0` | Pastel grey inset |
+| `--brand` | `#101A33` | Dark blue authority band |
+| `--brand-2` | `#17264A` | Secondary dark blue |
+| `--ink` | `#111827` | Primary text |
+| `--muted` | `#596174` | Secondary text |
+| `--accent` | `#7967D8` | Purple accent, primary action |
+| `--accent-soft` | `#DCD7F5` | Accent-tinted surface, active state |
+| `--accent-hover` | `#6756C7` | Interactive hover |
+| `--line` | `#D5D9E2` | Hairline border |
+| `--success` / `--warning` / `--danger` | `#187A5B` / `#A56712` / `#B93845` | Status |
+
+### Dark theme
+
+| Token | Value |
+| --- | --- |
+| `--canvas` | `#081120` |
+| `--surface` | `#0F1B31` |
+| `--surface-2` | `#17243D` |
+| `--ink` | `#F5F7FC` |
+| `--muted` | `#AEB8CC` |
+| `--accent` | `#A697F2` |
+| `--accent-soft` | `#29264A` |
+| `--line` | `#2A3853` |
+| `--accent-hover` | `#B7ABF8` |
+
+### Text-on-surface tokens
+
+`--on-brand` (`#F5F7FC`) and `--on-accent` (`#FFFFFF`) do **not** invert between
+themes, and that is the point. `--ink` inverts, so text set in `--ink` on a
+`--brand` band vanished in dark mode. Any filled brand or accent surface must
+pair with its `--on-*` token, never with `--ink` or a literal `white`.
 
 ### Typography
 
-- Display: Geist Sans / Arabic fallback `Noto Sans Arabic`, 400–600.
-- Body: Geist Sans / `Noto Sans Arabic`, 400–500.
-- Hero range: `clamp(3.4rem, 8vw, 9.5rem)`, tight tracking and 0.9–0.98 line height.
-- Section display: `clamp(2.5rem, 5.5vw, 6.5rem)`.
-- Utility labels: 11–13px, uppercase in English, normal casing in Arabic, generous tracking only in LTR.
+- Latin: **Inter**, self-hosted through `next/font`, 400–600.
+- Arabic: **IBM Plex Sans Arabic**, self-hosted, 400–600.
+- `html[dir="rtl"] body` leads with the Arabic face so Arabic never falls back
+  to a Latin font's coverage.
+- Arabic body line-height is raised to 1.95 (Latin 1.7) and display tracking is
+  reset to 0 — negative tracking damages Arabic letter joins.
+- Hero: `clamp(3.4rem, 8vw, 9.5rem)`, tight tracking, 0.9–0.98 line height in
+  Latin; 1.35 line height and no negative tracking in Arabic.
+- Utility labels: 11–13px, uppercase and widely tracked in English only.
 
 ### Spacing and Layout
 
 - Page gutters: `clamp(1rem, 3vw, 3rem)`.
 - Max content width: 1600px; editorial copy width: 16–28 characters for display text.
 - Hairline borders instead of shadows.
-- Radius hierarchy: 0 for structural regions, 12px for media, full pill only for compact controls.
+- Radius hierarchy: 0 for structural regions, 8px for media, full pill only for compact controls. Avoid shadow-heavy and over-rounded UI; hierarchy comes from borders, spacing, typography and subtle colour change.
+- Touch targets are at least 44x44px, and safe-area insets are respected on the fixed bottom navigation.
+- Verified breakpoints: 320, 360, 390, 430, 768, 1024, 1440. No horizontal overflow at any of them.
 - Sections use 96–180px vertical rhythm on desktop and 72–112px on mobile.
 
 ## Components

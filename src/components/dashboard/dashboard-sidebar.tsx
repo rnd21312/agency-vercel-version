@@ -48,7 +48,7 @@ const GROUPS: { heading: string; items: NavItem[] }[] = [
     heading: "Content",
     items: [
       { label: "Portfolio", path: "portfolio", icon: BriefcaseBusiness, resource: "project" },
-      { label: "Insights", path: "posts", icon: FileText, resource: "post" },
+      { label: "Blog", path: "posts", icon: FileText, resource: "post" },
       { label: "Services", path: "services", icon: Sparkles, resource: "service" },
       { label: "Media", path: "media", icon: Images, resource: "media" },
     ],

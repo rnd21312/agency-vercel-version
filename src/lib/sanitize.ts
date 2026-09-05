@@ -24,9 +24,15 @@ const richTextOptions: sanitizeHtml.IOptions = {
     "a", "img", "video", "source",
     "table", "thead", "tbody", "tr", "th", "td",
     "hr", "code", "pre", "span", "div",
+    // Task lists render as a list with a disabled checkbox per item. The input
+    // is display-only: `disabled` is forced below, so it can never post data.
+    "input",
   ],
   allowedAttributes: {
     a: ["href", "title", "target", "rel"],
+    ul: ["data-type"],
+    li: ["data-type", "data-checked"],
+    input: ["type", "checked", "disabled"],
     img: ["src", "alt", "title", "width", "height", "loading", "decoding"],
     video: ["src", "poster", "controls", "playsinline", "preload", "width", "height"],
     source: ["src", "type"],
@@ -42,6 +48,11 @@ const richTextOptions: sanitizeHtml.IOptions = {
   // Block `<a href="//evil.com">` style protocol-relative escapes.
   allowProtocolRelative: false,
   transformTags: {
+    // Only ever a read-only checkbox; anything else is dropped entirely.
+    input: (tagName, attribs) =>
+      attribs.type === "checkbox"
+        ? { tagName, attribs: { type: "checkbox", disabled: "disabled", ...(attribs.checked !== undefined ? { checked: "checked" } : {}) } }
+        : { tagName: "span", attribs: {} },
     a: (tagName, attribs) => {
       const href = attribs.href ?? "";
       const external = /^https?:\/\//i.test(href);

@@ -1,72 +1,136 @@
 # Architecture
 
-## Current Foundation
+## Shape
+
+One Next.js App Router application. No separate API service: Server Components
+read, Server Actions write, and Route Handlers exist only where a non-HTML
+response is genuinely needed (auth callbacks, health, cron, RSS, the Explore
+pagination endpoint).
 
 ```text
 src/
 ├── app/
-│   ├── [locale]/
-│   │   ├── work/[slug]/
-│   │   ├── services/[slug]/
-│   │   ├── studio/
-│   │   ├── insights/[slug]/
-│   │   └── contact/
-│   ├── dashboard/[[...route]]/
-│   ├── globals.css
-│   ├── robots.ts
-│   └── sitemap.ts
-├── components/
+│   ├── [locale]/                 public site (server components)
+│   │   ├── explore/              portfolio grid, search, filters
+│   │   ├── work/[slug]/          project viewer
+│   │   ├── blog/                 archive, category, tag, author, rss.xml
+│   │   ├── services/, studio/, contact/
+│   │   ├── tags/[slug]/, hashtags/[slug]/
+│   │   ├── work/, insights/      308 redirects to the canonical names
 │   ├── dashboard/
-│   └── ui/
-└── lib/
-    ├── content.ts
-    ├── i18n.ts
-    └── utils.ts
+│   │   ├── (auth)/               login, forgot-password, reset-password
+│   │   └── (app)/                signed-in CMS
+│   ├── api/{auth,health,cron/publish,explore,client-error}/
+│   ├── not-found.tsx             404 boundary + stored-redirect lookup
+│   ├── robots.ts, sitemap.ts     generated from the database
+│   └── globals.css               the whole token system
+├── components/{blog,dashboard,project,ui}/
+├── db/{index.ts,schema.ts,schema-discovery.ts}
+├── lib/
+│   ├── actions/                  Server Actions, one module per domain
+│   ├── auth/                     permissions, sessions, password, reset, rate limit
+│   ├── repos/                    queries; repos/admin/ for dashboard queries
+│   ├── {cache,email,storage,analytics,sanitize,slug,env,prose}.ts
+│   └── i18n.ts
+└── proxy.ts                      locale header, optimistic session check
 ```
 
-The public website renders typed demo entities on the server. Dynamic slugs prove the intended routing model. The dashboard is a fully composed UI foundation but intentionally does not pretend to persist data.
+## Data model
 
-## Production Structure
+PostgreSQL with Drizzle. UUID primary keys. Translatable content is split:
 
 ```text
-src/
-├── app/
-│   ├── [locale]/(marketing)/...
-│   ├── dashboard/(protected)/...
-│   └── api/{auth,media,revalidate,forms}/...
-├── components/{marketing,dashboard,editor,forms,ui}/
-├── features/
-│   ├── projects/{actions,queries,schema,components}/
-│   ├── posts/{actions,queries,schema,components}/
-│   ├── media/{actions,queries,schema,components}/
-│   └── seo/{actions,queries,schema,components}/
-├── db/{schema,migrations,seed}/
-├── lib/{auth,i18n,seo,storage,validation}/
-└── repositories/{contracts,drizzle,demo}/
+projects            ← locale-independent facts (slug, client, year, status)
+project_translations ← (project_id, locale) → title, summary
+project_sections    ← ordered blocks; data JSONB holds BOTH locales
 ```
 
-## Request Flow
+Blocks store both languages in one row on purpose. Ordering is then shared, and
+a block cannot exist in English but be missing in Arabic.
+
+`Page` / `PageTranslation` are deliberately **absent**. The public routes are
+first-class application routes with structured content, not rows in a generic
+page table. That decision is why there is no "Pages" module in the dashboard.
+
+Discovery data (hashtags, view counts) lives in `schema-discovery.ts`. It once
+held visitor accounts, likes, bookmarks and comments; those were removed, and
+the file header records that so nobody re-adds them by accident.
+
+## Request flow
 
 ```text
-Public route → server query → repository contract → localized entity → server-rendered page
-Dashboard form → validated server action → authorization → repository mutation → audit event → revalidation
-Media upload → signed storage request → asset record → optimization metadata → selectable CMS asset
+Public page   → server component → repos/*      → localized entity → HTML
+Dashboard     → server component → repos/admin/* → HTML
+Mutation      → Server Action → Zod → requirePermission → repo → audit → revalidate
+Upload        → Server Action → size/MIME/sniff/sharp → storage → media_assets row
+404           → not-found.tsx → findRedirect(path) → 308, or the 404 page
 ```
 
-## Dashboard Scope
+## Decisions worth knowing
 
-- Overview: editorial and traffic health.
-- Portfolio: projects, ordering, case-study sections, services, media, translations, SEO.
-- Posts: articles, categories, tags, authors, revisions, scheduling.
-- Pages: flexible pages and navigation.
-- Media: upload, search, usage, alt text, focal point, metadata.
-- Clients/team/testimonials: structured showcase content.
-- Leads: contact submissions, status, assignment, export, spam state.
-- SEO: metadata, social previews, sitemap, redirects, audit recommendations.
-- Analytics: provider-backed summaries, top content, acquisition, geography.
-- Users/settings: roles, locale defaults, integrations, scripts, social links.
+**The DAL is the authorization boundary, not the proxy.** `src/proxy.ts` checks
+only for a session cookie so anonymous visitors get a clean redirect. Proxy code
+does not run for Server Actions invoked from an already-loaded page, so treating
+it as authorization would be the classic Next.js hole. Every page and mutation
+calls into `lib/auth/dal.ts`.
 
-## Security Gate Before Production
+**The session JWT carries only a session id.** Auth.js Credentials forces JWT
+sessions, which normally means a token stays valid until it expires. Storing only
+an id and re-resolving it against the `sessions` table each request restores
+immediate revocation and immediate effect for suspension.
 
-Do not deploy the dashboard publicly until Auth.js sessions, server-side authorization, CSRF-safe mutations, Zod validation, rate limiting, upload controls, audit logging, secrets management, and database backups are implemented and tested.
+**Permissions are a pure function.** `lib/auth/permissions.ts` has no database
+and no request access, so the whole matrix is unit-testable and the UI and the
+server consult the same source of truth.
 
+**The database client is lazy.** `db` is a Proxy that opens the connection on
+first use. Without this, `next build` opened PGlite in every one of nineteen
+prerender workers and failed. It also means a build needs no credentials.
+
+**PGlite is the local fallback.** No `DATABASE_URL` → embedded PostgreSQL in
+WebAssembly with the same migrations. It permits one process at a time, which is
+why `db:*` scripts refuse while the dev server is running and why `db:unlock`
+exists.
+
+**Adapters report the truth.** Storage, email and analytics each expose a status
+that says what is actually configured. The console email driver returns
+`delivered: false`; PostHog reporting says it is not wired up rather than showing
+invented numbers. A contact submission is stored before delivery is attempted, so
+a mail outage loses nothing and the visitor is told.
+
+**One editorial vocabulary.** The sanitiser allowlist, the TipTap extension set
+and the public `PROSE` typography classes describe the same set of elements, so
+what an editor sees is what a reader gets and nothing is silently dropped on
+save.
+
+**Structured content is data-driven.** Services, team, clients, testimonials and
+FAQs share one shape — a base row plus one translation row per locale, ordered by
+`sort`, toggled by `active`. `lib/repos/admin/structured.ts` describes them in a
+registry and one editor component renders all five; adding a collection is a
+table entry, not another CRUD stack.
+
+## Internationalisation
+
+Locale is the first path segment, validated with `isLocale`. `src/proxy.ts`
+publishes it as `x-nawa-locale`, and the **root layout** puts `lang` and `dir` on
+`<html>`.
+
+That last detail matters: a `dir` attribute on a wrapper `<div>` does not reach
+React portals, which render into `<body>`. Dialogs and dropdowns stayed
+left-to-right in Arabic until this moved to `<html>`, paired with Radix's
+`DirectionProvider`. Layout uses logical properties (`ms`, `me`, `ps`, `pe`,
+`border-s`) so one component serves both directions.
+
+## Caching
+
+Public routes are dynamic and tagged. Publishing calls `revalidateTag(tag,
+"max")` plus the affected paths. Revalidation is wrapped so a failure logs but
+never turns a successful publish into a failed one. `sitemap.xml` renders per
+request from live content.
+
+## Testing
+
+- `tests/unit` — pure functions: permissions, slugs, redirects, sanitisation.
+- `tests/integration` — real SQL against an in-memory PGlite per worker.
+- `e2e` — Playwright with axe: routing, RTL, responsive overflow, the editor,
+  and the signed-out boundary.
