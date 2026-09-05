@@ -13,7 +13,9 @@ import "./preflight-guard";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 
+import { normalizeHashtag } from "../src/lib/slug";
 import { closeDatabase, db } from "../src/db";
+import { hashtags, projectHashtags } from "../src/db/schema-social";
 import {
   categories,
   clients,
@@ -97,6 +99,8 @@ const POST_CATEGORIES = [
   { slug: "strategy", en: "Strategy", ar: "الاستراتيجية" },
 ];
 
+const HASHTAGS = ["branding", "identity", "motion", "editorial", "bilingual", "webdesign"];
+
 const TAGS = [
   { slug: "bilingual", en: "Bilingual", ar: "ثنائي اللغة" },
   { slug: "motion", en: "Motion", ar: "الحركة" },
@@ -129,7 +133,20 @@ async function seedTaxonomy() {
     tagMap.set(t.slug, row.id);
   }
 
-  return { cats, tagMap };
+  const hashtagMap = new Map<string, string>();
+  for (const label of HASHTAGS) {
+    // `normalizeHashtag` is the single source of truth for the storage key, so
+    // seeded hashtags collapse the same way editor-typed ones do.
+    const slug = normalizeHashtag(label);
+    const [row] = await db
+      .insert(hashtags)
+      .values({ slug, label })
+      .onConflictDoUpdate({ target: hashtags.slug, set: { label, updatedAt: now } })
+      .returning();
+    hashtagMap.set(slug, row.id);
+  }
+
+  return { cats, tagMap, hashtagMap };
 }
 
 /* -------------------------------------------------------------- services */
@@ -475,6 +492,7 @@ const PROJECTS = [
     cover: "field-coral",
     category: "identity",
     tags: ["bilingual", "editorial"],
+    hashtags: ["branding", "identity", "bilingual"],
     services: ["brand-strategy", "brand-design", "digital-experiences"],
     featured: true,
     en: {
@@ -497,6 +515,7 @@ const PROJECTS = [
     cover: "field-blue",
     category: "digital",
     tags: ["motion"],
+    hashtags: ["motion", "webdesign"],
     services: ["digital-experiences", "brand-design"],
     featured: true,
     en: {
@@ -519,6 +538,7 @@ const PROJECTS = [
     cover: "field-acid",
     category: "platform",
     tags: ["research"],
+    hashtags: ["identity", "webdesign"],
     services: ["brand-strategy", "digital-experiences"],
     featured: false,
     en: {
@@ -541,6 +561,7 @@ const PROJECTS = [
     cover: "field-dark",
     category: "culture",
     tags: ["editorial", "bilingual"],
+    hashtags: ["editorial", "branding"],
     services: ["brand-design", "digital-experiences"],
     featured: false,
     en: {
@@ -564,6 +585,7 @@ async function seedProjects(
   cats: Map<string, string>,
   tagMap: Map<string, string>,
   serviceMap: Map<string, string>,
+  hashtagMap: Map<string, string>,
 ) {
   for (const [index, p] of PROJECTS.entries()) {
     const [row] = await db
@@ -642,6 +664,12 @@ async function seedProjects(
     for (const slug of p.tags) {
       const tagId = tagMap.get(slug);
       if (tagId) await db.insert(projectTags).values({ projectId: row.id, tagId });
+    }
+
+    await db.delete(projectHashtags).where(eq(projectHashtags.projectId, row.id));
+    for (const label of p.hashtags ?? []) {
+      const hashtagId = hashtagMap.get(normalizeHashtag(label));
+      if (hashtagId) await db.insert(projectHashtags).values({ projectId: row.id, hashtagId });
     }
 
     await db.delete(projectServices).where(eq(projectServices.projectId, row.id));
@@ -792,7 +820,7 @@ async function main() {
   ).then((r) => (Array.isArray(r) ? r : ((r as { rows?: { id: string }[] }).rows ?? [])));
 
   const media = await seedMedia();
-  const { cats, tagMap } = await seedTaxonomy();
+  const { cats, tagMap, hashtagMap } = await seedTaxonomy();
   const serviceMap = await seedServices(media);
   const clientMap = await seedClients(media);
   await seedTeam(media);
@@ -800,13 +828,14 @@ async function main() {
   await seedFaqs();
   await seedNavigation();
   await seedSettings();
-  await seedProjects(media, clientMap, cats, tagMap, serviceMap);
+  await seedProjects(media, clientMap, cats, tagMap, serviceMap, hashtagMap);
   await seedPosts(media, cats, tagMap, author?.id ?? null);
 
   console.log("Seed complete:");
   console.log(`  media ${IMAGES.length} | services ${SERVICES.length} | clients ${CLIENTS.length}`);
   console.log(`  team ${TEAM.length} | testimonials ${TESTIMONIALS.length} | faqs ${FAQS.length}`);
   console.log(`  projects ${PROJECTS.length} | posts ${POSTS.length} | nav ${NAV.length}`);
+  console.log(`  hashtags ${HASHTAGS.length}`);
   if (!author) {
     console.log("\n  No user found, so posts have no author. Run `npm run db:create-owner` first.");
   }
