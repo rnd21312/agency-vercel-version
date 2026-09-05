@@ -8,22 +8,34 @@ import type { Locale } from "@/lib/i18n";
 import type { ExploreTile as Tile } from "@/lib/repos/explore";
 
 /**
- * One Explore grid tile.
+ * One Explore tile.
  *
- * A server component: it is pure presentation over already-fetched data, so
- * shipping it to the browser would cost bundle size for no interactivity. The
- * hover preview is CSS-only for the same reason.
+ * Follows the pin-card rule from DESIGN.md: the photograph *is* the card. No
+ * internal padding, no border, no shadow — a 16px-radius container holding a
+ * full-bleed image at its natural aspect ratio, with metadata floating over the
+ * image as an overlay rather than sitting below it.
  *
- * The aspect ratio is fixed by the grid cell rather than the image's intrinsic
- * size, so tiles never reflow as images decode - the single biggest source of
- * layout shift in a media grid.
+ * The aspect ratio comes from the stored image dimensions and is applied as a
+ * CSS `aspect-ratio` before the image loads, so a masonry column reserves the
+ * right height immediately and nothing reflows as images decode.
+ *
+ * A server component: pure presentation over already-fetched data, and the
+ * hover reveal is CSS-only, so none of it needs to ship to the browser.
  */
+
+/** Clamped so a freakishly tall image cannot occupy a whole column. */
+function aspectRatio(cover: Tile["cover"]): string {
+  if (!cover?.width || !cover?.height) return "3 / 4";
+  const ratio = cover.width / cover.height;
+  return `${Math.min(Math.max(ratio, 0.6), 1.6)}`;
+}
+
 export function ExploreTile({
   tile,
   locale,
   priority = false,
   className,
-  sizes = "(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 33vw",
+  sizes = "(min-width: 1920px) 18vw, (min-width: 1024px) 23vw, (min-width: 768px) 31vw, 48vw",
 }: {
   tile: Tile;
   locale: Locale;
@@ -35,13 +47,13 @@ export function ExploreTile({
   const t = getDictionary(locale).explore;
 
   return (
-    <article className={cn("group relative h-full", className)}>
+    <article className={cn("group relative", className)}>
       <Link
         href={`/${locale}/work/${tile.slug}`}
         aria-label={t.openProject(tile.title)}
-        className="block h-full w-full overflow-hidden rounded-[var(--radius-media)] border border-line bg-surface-2"
+        className="block w-full overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
-        <div className="relative h-full w-full">
+        <div className="relative w-full" style={{ aspectRatio: aspectRatio(tile.cover) }}>
           {tile.cover ? (
             <Image
               src={tile.cover.url}
@@ -56,7 +68,7 @@ export function ExploreTile({
               }}
             />
           ) : (
-            <div className="grid h-full w-full place-items-center bg-surface-2 text-xs text-muted">
+            <div className="grid h-full w-full place-items-center p-3 text-center text-xs text-muted">
               {tile.title}
             </div>
           )}
@@ -64,27 +76,18 @@ export function ExploreTile({
           {/* Indicators. `pointer-events-none` keeps the whole tile one target. */}
           <div className="pointer-events-none absolute end-2 top-2 flex gap-1.5">
             {tile.featured ? (
-              <span
-                className="grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_75%,transparent)] text-white"
-                title={t.featuredLabel}
-              >
+              <span className="grid size-7 place-items-center rounded-full bg-canvas text-ink">
                 <Star className="size-3.5" aria-hidden />
                 <span className="sr-only">{t.featuredLabel}</span>
               </span>
             ) : null}
             {tile.hasVideo ? (
-              <span
-                className="grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_75%,transparent)] text-white"
-                title={t.videoLabel}
-              >
+              <span className="grid size-7 place-items-center rounded-full bg-canvas text-ink">
                 <Play className="size-3.5" aria-hidden />
                 <span className="sr-only">{t.videoLabel}</span>
               </span>
             ) : tile.mediaCount > 1 ? (
-              <span
-                className="grid size-7 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_75%,transparent)] text-white"
-                title={t.multipleLabel}
-              >
+              <span className="grid size-7 place-items-center rounded-full bg-canvas text-ink">
                 <Images className="size-3.5" aria-hidden />
                 <span className="sr-only">{t.multipleLabel}</span>
               </span>
@@ -92,23 +95,26 @@ export function ExploreTile({
           </div>
 
           {/*
-            One caption, positioned inside the tile so it can never change the
-            tile's height. Touch devices have no hover, so it stays visible
-            there; pointer devices reveal it on hover or keyboard focus.
+            The overlay pill: metadata floats over the image, so the card's
+            height is exactly the image's height. Touch devices have no hover,
+            so it stays visible there; pointer devices reveal it on hover or
+            keyboard focus.
           */}
           <div
             className={cn(
-              "pointer-events-none absolute inset-x-0 bottom-0 p-2.5 text-white sm:p-3",
-              "bg-gradient-to-t from-[color-mix(in_srgb,var(--brand)_92%,transparent)] to-transparent",
-              "transition-opacity duration-200",
+              "pointer-events-none absolute inset-x-2 bottom-2 transition-opacity duration-200",
               "[@media(pointer:fine)]:opacity-0",
               "group-hover:opacity-100 group-focus-within:opacity-100",
             )}
           >
-            <p className="truncate text-xs font-medium sm:text-sm">{tile.title}</p>
-            {tile.clientName ? (
-              <p className="truncate text-[11px] text-white/75 sm:text-xs">{tile.clientName}</p>
-            ) : null}
+            <span className="inline-flex max-w-full flex-col rounded-[9999px] bg-canvas px-3 py-1.5">
+              <span className="truncate text-xs font-bold leading-none text-ink">{tile.title}</span>
+              {tile.clientName ? (
+                <span className="mt-1 truncate text-[11px] leading-none text-muted">
+                  {tile.clientName}
+                </span>
+              ) : null}
+            </span>
           </div>
         </div>
       </Link>
@@ -120,7 +126,8 @@ export function ExploreTile({
 export function ExploreTileSkeleton({ className }: { className?: string }) {
   return (
     <div
-      className={cn("skeleton rounded-[var(--radius-media)] border border-line", className)}
+      className={cn("skeleton rounded-[var(--radius-pin,16px)]", className)}
+      style={{ aspectRatio: "3 / 4" }}
       aria-hidden
     />
   );

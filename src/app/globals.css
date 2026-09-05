@@ -114,6 +114,148 @@ body {
   overflow-wrap: break-word;
 }
 
+
+/* ------------------------------------------------ discovery surface theme
+
+  The content-discovery pages - Explore, the project viewer, the blog archive
+  and the article page - follow the design system in DESIGN.md: a quiet
+  warm-cream chrome that gets out of the photography's way, a masonry grid of
+  fully-rounded cards, pill chips, and a single saturated accent reserved for
+  primary actions.
+
+  It is scoped to `.discovery` rather than applied globally on purpose: the
+  marketing pages (home, services, studio) keep the dark-blue and purple system,
+  and only these four surfaces adopt the discovery chrome. Because every token
+  below is a redefinition of an existing semantic name, the components inside
+  need no discovery-specific classes.
+
+  Typography follows DESIGN.md's own substitution note: the source face is
+  proprietary, so Inter is used with the display tracking the system specifies.
+*/
+.discovery {
+  color-scheme: light;
+
+  --canvas: #ffffff;
+  --surface: #fbfbf9;
+  --surface-2: #f6f6f3;
+  --brand: #262622;
+  --brand-2: #33332e;
+  --ink: #000000;
+  --muted: #62625b;
+  --accent: #e60023;
+  --accent-soft: #e5e5e0;
+  --accent-hover: #cc001f;
+  --line: #dadad3;
+  --success: #103c25;
+  --warning: #a56712;
+  --danger: #9e0a0a;
+  --on-accent: #ffffff;
+  --on-brand: #ffffff;
+
+  /* Shape vocabulary: 16px for most surfaces, 32px for large cards, pill for
+     circular elements. DESIGN.md is explicit that nothing sits between them. */
+  --radius-pin: 16px;
+  --radius-pin-lg: 32px;
+
+  /* The tightest gutter in the system - imagery effectively touches. */
+  --pin-gutter: 8px;
+
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.dark .discovery {
+  color-scheme: dark;
+
+  --canvas: #16161a;
+  --surface: #1c1c20;
+  --surface-2: #232327;
+  --brand: #f6f6f3;
+  --brand-2: #e5e5e0;
+  --ink: #f6f6f3;
+  --muted: #a3a39c;
+  --accent: #ff4d63;
+  --accent-soft: #2c2c31;
+  --accent-hover: #ff6b7d;
+  --line: #33333a;
+  --on-accent: #16161a;
+  --on-brand: #16161a;
+}
+
+/* Masonry: a column layout, so each tile keeps its natural aspect ratio and
+   the grid has no fixed row height to fight. `break-inside` is what stops a
+   card being sliced across a column boundary. */
+.pin-grid {
+  column-gap: var(--pin-gutter, 8px);
+  columns: 2;
+}
+
+.pin-grid > * {
+  break-inside: avoid;
+  margin-bottom: var(--pin-gutter, 8px);
+}
+
+@media (min-width: 768px) {
+  .pin-grid {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pin-grid {
+    columns: 4;
+  }
+}
+
+@media (min-width: 1920px) {
+  .pin-grid {
+    columns: 5;
+  }
+}
+
+/* Display tier from DESIGN.md: 70px with -1.2px tracking, scaled down the
+   breakpoint stack. Arabic resets the negative tracking - it damages joins. */
+.pin-display {
+  font-size: clamp(2.25rem, 6vw, 4.375rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+}
+
+.pin-heading {
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+html[dir="rtl"] .pin-display,
+html[dir="rtl"] .pin-heading {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+/* Pill chip. Active flips fully inverted, per the system. */
+.pin-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.pin-chip[aria-pressed="true"],
+.pin-chip[data-active="true"] {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
 ::selection {
   background: var(--accent);
   color: var(--on-accent);

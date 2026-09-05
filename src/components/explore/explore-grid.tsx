@@ -4,23 +4,21 @@ import type { ExploreTile as Tile } from "@/lib/repos/explore";
 import { ExploreTile, ExploreTileSkeleton } from "./explore-tile";
 
 /**
- * The Explore grid.
+ * The Explore masonry grid.
  *
- * Mobile is a compact three-column square grid - dense enough to scan quickly,
- * and square so rows align regardless of source aspect ratio. From `md` up the
- * layout becomes editorial: every sixth tile spans two columns and two rows,
- * which breaks the monotony without needing a masonry library or any
- * measurement pass (both of which cause layout shift).
+ * A CSS column layout, per DESIGN.md: each tile keeps its natural aspect ratio
+ * and columns simply fill, so there is no fixed row height to fight and no
+ * measurement pass. `break-inside: avoid` (in the `.pin-grid` rule) is what
+ * stops a card being sliced across a column boundary.
  *
- * The pattern is positional, not random, so server and client agree and the
- * grid does not reshuffle on hydration.
+ * Column counts and the 8px gutter come from the same rule, so appended pages
+ * from "load more" match the first page without repeating the breakpoints here.
+ *
+ * Note the reading-order caveat of column layout: content flows down column one
+ * before column two. Explore is a browsing surface with no meaningful order
+ * beyond the sort, so that is acceptable here; it would not be for a ranked
+ * list.
  */
-
-/** Tiles at these positions in each block of 6 become large. */
-function isFeatureCell(index: number): boolean {
-  return index % 6 === 0;
-}
-
 export function ExploreGrid({
   tiles,
   locale,
@@ -29,65 +27,32 @@ export function ExploreGrid({
 }: {
   tiles: Tile[];
   locale: Locale;
-  /** Offset for appended pages so the large-tile rhythm continues correctly. */
+  /** Offset for appended pages so priority loading is not re-applied. */
   startIndex?: number;
   className?: string;
 }) {
   return (
-    <ul
-      className={cn(
-        "grid grid-cols-3 gap-1 sm:gap-2 md:grid-cols-4 md:gap-3 lg:grid-cols-6",
-        className,
-      )}
-    >
-      {tiles.map((tile, i) => {
-        const index = startIndex + i;
-        const feature = isFeatureCell(index);
-        return (
-          <li
-            key={tile.id}
-            className={cn(
-              // Mobile is a uniform square grid. From md up a feature tile
-              // spans two columns and two rows, so `aspect-square` is dropped
-              // there and the spanned rows define its height instead.
-              "aspect-square",
-              feature ? "md:col-span-2 md:row-span-2 md:aspect-auto" : "",
-            )}
-          >
-            <ExploreTile
-              tile={tile}
-              locale={locale}
-              // Only the very first tiles compete for the LCP slot.
-              priority={index < 3}
-              className="h-full"
-              sizes={
-                feature
-                  ? "(min-width: 1024px) 42vw, (min-width: 768px) 50vw, 33vw"
-                  : "(min-width: 1024px) 21vw, (min-width: 768px) 25vw, 33vw"
-              }
-            />
-          </li>
-        );
-      })}
+    <ul className={cn("pin-grid", className)}>
+      {tiles.map((tile, i) => (
+        <li key={tile.id}>
+          <ExploreTile
+            tile={tile}
+            locale={locale}
+            // Only the very first tiles compete for the LCP slot.
+            priority={startIndex + i < 4}
+          />
+        </li>
+      ))}
     </ul>
   );
 }
 
 export function ExploreGridSkeleton({ count = 12 }: { count?: number }) {
   return (
-    <ul
-      className="grid grid-cols-3 gap-1 sm:gap-2 md:grid-cols-4 md:gap-3 lg:grid-cols-6"
-      aria-hidden
-    >
+    <ul className="pin-grid" aria-hidden>
       {Array.from({ length: count }, (_, i) => (
-        <li
-          key={i}
-          className={cn(
-            "aspect-square",
-            isFeatureCell(i) ? "md:col-span-2 md:row-span-2 md:aspect-auto" : "",
-          )}
-        >
-          <ExploreTileSkeleton className="h-full w-full" />
+        <li key={i}>
+          <ExploreTileSkeleton className="w-full" />
         </li>
       ))}
     </ul>

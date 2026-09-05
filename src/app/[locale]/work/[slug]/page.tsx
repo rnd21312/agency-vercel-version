@@ -118,7 +118,7 @@ export default async function ProjectPage({
   };
 
   return (
-    <article className="mx-auto max-w-frame px-gutter py-6 md:py-10">
+    <article className="discovery mx-auto max-w-[1280px] px-gutter py-6 md:py-12">
       {isPreview ? (
         <p
           role="status"
@@ -129,7 +129,7 @@ export default async function ProjectPage({
       ) : null}
 
       <header className="mb-6">
-        <h1 className="section-title">{project.title}</h1>
+        <h1 className="pin-display text-balance">{project.title}</h1>
         {project.summary ? (
           <p className="prose-body mt-3 max-w-2xl text-muted">{project.summary}</p>
         ) : null}
@@ -146,24 +146,24 @@ export default async function ProjectPage({
           <dl className="grid grid-cols-2 gap-4 text-sm lg:grid-cols-1">
             {project.clientName ? (
               <div>
-                <dt className="text-xs uppercase tracking-[.14em] text-muted">{t.client}</dt>
+                <dt className="text-[12px] font-medium uppercase tracking-[.14em] text-muted">{t.client}</dt>
                 <dd className="mt-1">{project.clientName}</dd>
               </div>
             ) : null}
             {project.year ? (
               <div>
-                <dt className="text-xs uppercase tracking-[.14em] text-muted">{t.year}</dt>
+                <dt className="text-[12px] font-medium uppercase tracking-[.14em] text-muted">{t.year}</dt>
                 <dd className="mt-1 tabular-nums">{project.year}</dd>
               </div>
             ) : null}
             {project.publishedAt ? (
               <div>
-                <dt className="text-xs uppercase tracking-[.14em] text-muted">{t.published}</dt>
+                <dt className="text-[12px] font-medium uppercase tracking-[.14em] text-muted">{t.published}</dt>
                 <dd className="mt-1">{formatDate(project.publishedAt, locale)}</dd>
               </div>
             ) : null}
             <div>
-              <dt className="text-xs uppercase tracking-[.14em] text-muted">{t.views}</dt>
+              <dt className="text-[12px] font-medium uppercase tracking-[.14em] text-muted">{t.views}</dt>
               {/* A real, deduplicated count - never a decorative number. */}
               <dd className="mt-1 tabular-nums">{formatCount(viewCount, locale)}</dd>
             </div>
@@ -171,13 +171,13 @@ export default async function ProjectPage({
 
           {project.services.length > 0 ? (
             <div>
-              <h2 className="mb-2 text-xs uppercase tracking-[.14em] text-muted">{t.services}</h2>
+              <h2 className="mb-3 text-[12px] font-bold uppercase tracking-[.14em] text-muted">{t.services}</h2>
               <ul className="flex flex-wrap gap-2">
                 {project.services.map((service) => (
                   <li key={service.slug}>
                     <Link
                       href={`/${locale}/explore?service=${service.slug}`}
-                      className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs hover:border-accent"
+                      className="pin-chip"
                     >
                       {service.name}
                     </Link>
@@ -189,13 +189,13 @@ export default async function ProjectPage({
 
           {(project.tags.length > 0 || project.hashtags.length > 0) && (
             <div>
-              <h2 className="mb-2 text-xs uppercase tracking-[.14em] text-muted">{t.tags}</h2>
+              <h2 className="mb-3 text-[12px] font-bold uppercase tracking-[.14em] text-muted">{t.tags}</h2>
               <ul className="flex flex-wrap gap-2">
                 {project.tags.map((tag) => (
                   <li key={tag.slug}>
                     <Link
                       href={`/${locale}/tags/${tag.slug}`}
-                      className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs hover:border-accent"
+                      className="pin-chip"
                     >
                       {tag.name}
                     </Link>
@@ -205,7 +205,7 @@ export default async function ProjectPage({
                   <li key={hashtag.slug}>
                     <Link
                       href={`/${locale}/hashtags/${hashtag.slug}`}
-                      className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs text-accent hover:border-accent"
+                      className="pin-chip text-accent"
                     >
                       #{hashtag.label}
                     </Link>
@@ -217,7 +217,7 @@ export default async function ProjectPage({
 
           {project.credits.length > 0 ? (
             <div>
-              <h2 className="mb-2 text-xs uppercase tracking-[.14em] text-muted">{t.credits}</h2>
+              <h2 className="mb-3 text-[12px] font-bold uppercase tracking-[.14em] text-muted">{t.credits}</h2>
               <dl className="space-y-1 text-sm">
                 {project.credits.map((credit) => (
                   <div key={`${credit.role}-${credit.name}`} className="flex gap-2">
@@ -236,7 +236,7 @@ export default async function ProjectPage({
               // `noopener` closes the reverse-tabnabbing hole; `ugc` marks this
               // as a link we host but did not editorially vouch for.
               rel="noopener noreferrer ugc"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line px-4 text-sm hover:border-accent"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-pin,16px)] bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover"
             >
               {t.visitProject}
               <ArrowUpRight className="size-4" aria-hidden />
@@ -248,12 +248,12 @@ export default async function ProjectPage({
       </div>
 
       {related.length > 0 ? (
-        <section className="mt-14 border-t border-line pt-8">
-          <h2 className="mb-4 text-xs uppercase tracking-[.14em] text-muted">{t.related}</h2>
-          <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6">
+        <section className="mt-20 border-t border-line pt-10">
+          <h2 className="pin-heading mb-5">{t.related}</h2>
+          <ul className="pin-grid">
             {related.map((tile) => (
-              <li key={tile.id} className="aspect-square">
-                <ExploreTile tile={tile} locale={locale} className="h-full" sizes="(min-width: 1024px) 16vw, 45vw" />
+              <li key={tile.id}>
+                <ExploreTile tile={tile} locale={locale} />
               </li>
             ))}
           </ul>

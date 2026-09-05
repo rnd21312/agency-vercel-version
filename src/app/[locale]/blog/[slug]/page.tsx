@@ -105,7 +105,7 @@ export default async function ArticlePage({
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
 
   return (
-    <article className="mx-auto max-w-frame px-gutter py-8 md:py-12">
+    <article className="discovery mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
       {isPreview ? (
         <p
           role="status"
@@ -120,7 +120,7 @@ export default async function ArticlePage({
           {post.category ? (
             <Link
               href={`/${locale}/blog/category/${post.category.slug}`}
-              className="rounded-full border border-line px-3 py-1 text-xs transition-colors hover:border-accent hover:text-ink"
+              className="rounded-full bg-surface-2 px-3 py-1 text-[12px] font-bold text-ink transition-colors hover:bg-accent-soft"
             >
               {post.category.name}
             </Link>
@@ -134,7 +134,7 @@ export default async function ArticlePage({
           <span>{t.readingTime(post.readingMinutes)}</span>
         </div>
 
-        <h1 className="section-title mt-4">{post.title}</h1>
+        <h1 className="pin-display mt-5 text-balance">{post.title}</h1>
         {post.excerpt ? <p className="prose-body mt-4 text-lg text-muted">{post.excerpt}</p> : null}
 
         {post.authorName ? (
@@ -151,7 +151,7 @@ export default async function ArticlePage({
 
       {post.cover ? (
         <figure className="mx-auto mt-8 max-w-4xl">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-media)] border border-line bg-surface-2">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-[var(--radius-pin-lg,32px)] bg-surface-2">
             <Image
               src={post.cover.url}
               alt={post.cover.alt}
@@ -174,7 +174,7 @@ export default async function ArticlePage({
                 <li key={tag.slug}>
                   <Link
                     href={`/${locale}/blog/tag/${tag.slug}`}
-                    className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
+                    className="pin-chip"
                   >
                     #{tag.name}
                   </Link>
@@ -192,7 +192,7 @@ export default async function ArticlePage({
               {previous ? (
                 <Link
                   href={`/${locale}/blog/${previous.slug}`}
-                  className="group rounded-md border border-line p-4 transition-colors hover:border-accent"
+                  className="group rounded-[var(--radius-pin,16px)] bg-surface-2 p-5 transition-colors hover:bg-accent-soft"
                 >
                   <span className="flex items-center gap-1 text-xs text-muted">
                     <PreviousIcon className="size-3.5" aria-hidden />
@@ -206,7 +206,7 @@ export default async function ArticlePage({
               {next ? (
                 <Link
                   href={`/${locale}/blog/${next.slug}`}
-                  className="group rounded-md border border-line p-4 text-end transition-colors hover:border-accent"
+                  className="group rounded-[var(--radius-pin,16px)] bg-surface-2 p-5 text-end transition-colors hover:bg-accent-soft"
                 >
                   <span className="flex items-center justify-end gap-1 text-xs text-muted">
                     {t.nextPost}
@@ -226,9 +226,9 @@ export default async function ArticlePage({
       </div>
 
       {related.length > 0 ? (
-        <section className="mt-16 border-t border-line pt-8">
-          <h2 className="mb-4 text-xs uppercase tracking-[.14em] text-muted">{t.relatedPosts}</h2>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-20 border-t border-line pt-10">
+          <h2 className="pin-heading mb-5">{t.relatedPosts}</h2>
+          <ul className="grid gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => (
               <li key={item.id}>
                 <PostCard post={item} locale={locale} />

@@ -98,6 +98,21 @@ that says what is actually configured. The console email driver returns
 invented numbers. A contact submission is stored before delivery is attempted, so
 a mail outage loses nothing and the visitor is told.
 
+**The marketing pages read the database.** Home, Services, Studio and the
+footer previously rendered a hard-coded array from `lib/content.ts`, so nothing
+an editor published ever appeared on them. They now go through
+`lib/repos/site.ts` and that file is deleted. Interface strings stayed behind in
+`lib/dictionary.ts`, which is where chrome belongs — a section heading is not
+content an editor should have to manage.
+
+**Two visual systems, scoped.** The content-discovery surfaces — Explore, the
+project viewer, the blog archive and the article page — carry the system in
+`DESIGN.md`: warm-cream chrome, a column masonry of 16px-radius cards at 8px
+gutters, pill chips, and a single saturated accent. It is applied through a
+`.discovery` class that redefines the existing semantic tokens, so the
+components inside need no per-surface classes and the marketing pages keep the
+dark-blue and purple system unchanged.
+
 **One editorial vocabulary.** The sanitiser allowlist, the TipTap extension set
 and the public `PROSE` typography classes describe the same set of elements, so
 what an editor sees is what a reader gets and nothing is silently dropped on

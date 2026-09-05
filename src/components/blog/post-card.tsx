@@ -28,8 +28,8 @@ export function PostCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-media)] border border-line bg-surface",
-        featured && "md:grid md:grid-cols-2 md:items-stretch",
+        "group relative flex flex-col overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface",
+        featured && "rounded-[var(--radius-pin-lg,32px)] md:grid md:grid-cols-2 md:items-stretch",
       )}
     >
       <Link
@@ -58,7 +58,7 @@ export function PostCard({
           {post.category ? (
             <Link
               href={`/${locale}/blog/category/${post.category.slug}`}
-              className="rounded-full border border-line px-2.5 py-1 transition-colors hover:border-accent hover:text-ink"
+              className="rounded-full bg-surface-2 px-2.5 py-1 text-[12px] font-bold text-ink transition-colors hover:bg-accent-soft"
             >
               {post.category.name}
             </Link>
@@ -72,7 +72,12 @@ export function PostCard({
           <span>{t.readingTime(post.readingMinutes)}</span>
         </div>
 
-        <h3 className={cn("mt-3 font-semibold leading-snug", featured ? "text-2xl md:text-3xl" : "text-lg")}>
+        <h3
+          className={cn(
+            "mt-3 font-bold leading-tight tracking-[-0.4px]",
+            featured ? "pin-heading" : "text-lg",
+          )}
+        >
           {/* The whole card is reachable through this one link, so the image
               link above is aria-hidden and untabbable - no duplicate stop. */}
           <Link
@@ -101,8 +106,8 @@ export function PostCardSkeleton({ featured = false }: { featured?: boolean }) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-[var(--radius-media)] border border-line",
-        featured && "md:grid md:grid-cols-2",
+        "overflow-hidden rounded-[var(--radius-pin,16px)]",
+        featured && "rounded-[var(--radius-pin-lg,32px)] md:grid md:grid-cols-2",
       )}
       aria-hidden
     >

@@ -363,6 +363,31 @@ deduplicated view count that stores nothing identifying.
   - **AC:** SETUP, DEPLOYMENT, SECURITY, BACKUP_AND_RESTORE, ADMIN_GUIDE,
     EDITOR_GUIDE written; README and ARCHITECTURE rewritten to match what shipped.
 
+## B2.12 Database-driven marketing pages and discovery theme — DONE
+
+- [x] Home, Services, Service detail, Studio and the footer read the database
+  - **AC:** Root cause of "pages are not showing the newest content": all five
+    imported a hard-coded array from `src/lib/content.ts`. They now query
+    `lib/repos/site.ts`. Verified live — the home page links `work/salam`, a
+    project that exists only in the database, and no longer links the removed
+    demo entry. `src/lib/content.ts` and its placeholder SVGs are deleted.
+- [x] Interface strings separated from content
+  - **AC:** Section headings and labels live in `lib/dictionary.ts` (both
+    locales, missing Arabic is a compile error); site name, tagline, contact
+    details and social links come from settings.
+- [x] Empty states instead of invented content
+  - **AC:** No clients means no marquee, rather than a rail of made-up names.
+- [x] DESIGN.md system applied to Explore, the project viewer, the blog archive
+      and the article page
+  - **AC:** Scoped to a `.discovery` class so the marketing pages keep the
+    studio palette. Verified live in both themes and both directions: column
+    masonry at 2/3/4/5 columns, 16px card radius, 8px gutters, pill chips with
+    the inverted active state, overlay metadata pill, and no horizontal overflow
+    at 320px in Arabic RTL.
+- [x] Tests for the new repository
+  - **AC:** 6 integration tests covering published-only visibility, featured
+    then newest ordering, the limit, inactive filtering and locale fallback.
+
 ## Not verified on this machine
 
 - [!] Playwright + axe end-to-end suite

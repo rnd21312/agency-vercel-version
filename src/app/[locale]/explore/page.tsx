@@ -82,80 +82,84 @@ export default async function ExplorePage({
   ]);
 
   return (
-    <div className="mx-auto max-w-frame px-gutter py-8 md:py-12">
-      <header className="mb-6">
-        <h1 className="section-title">{t.title}</h1>
-        <p className="mt-2 max-w-prose text-muted">{t.intro}</p>
-      </header>
+    /* `.discovery` swaps in the DESIGN.md token set for this surface only; the
+       marketing pages keep the studio palette. */
+    <div className="discovery">
+      <div className="mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
+        <header className="mb-8">
+          <h1 className="pin-display max-w-[16ch] text-balance">{t.title}</h1>
+          <p className="mt-4 max-w-prose text-base text-muted">{t.intro}</p>
+        </header>
 
-      <div className="mb-5 max-w-xl">
-        <Suspense fallback={<div className="skeleton h-12 rounded-md" />}>
-          <ExploreSearch locale={locale} />
-        </Suspense>
-      </div>
+        <div className="mb-5 max-w-xl">
+          <Suspense fallback={<div className="skeleton h-12 rounded-md" />}>
+            <ExploreSearch locale={locale} />
+          </Suspense>
+        </div>
 
-      <div className="mb-6">
-        <Suspense fallback={<div className="skeleton h-10 rounded-md" />}>
-          <ExploreControls
-            locale={locale}
-            tags={facets.tags}
-            services={facets.services}
-            resultCount={page.items.length}
-          />
-        </Suspense>
-      </div>
+        <div className="mb-6">
+          <Suspense fallback={<div className="skeleton h-10 rounded-md" />}>
+            <ExploreControls
+              locale={locale}
+              tags={facets.tags}
+              services={facets.services}
+              resultCount={page.items.length}
+            />
+          </Suspense>
+        </div>
 
-      {page.items.length === 0 ? (
-        <div className="rounded-md border border-line bg-surface p-8 text-center">
-          <p className="text-lg">{t.empty}</p>
-          <p className="mt-1 text-sm text-muted">{t.emptyHint}</p>
+        {page.items.length === 0 ? (
+          <div className="rounded-[var(--radius-pin-lg,32px)] bg-surface-2 p-10 text-center">
+            <p className="text-lg">{t.empty}</p>
+            <p className="mt-1 text-sm text-muted">{t.emptyHint}</p>
 
-          {trendingHashtags.length > 0 ? (
-            <ul className="mt-5 flex flex-wrap justify-center gap-2">
+            {trendingHashtags.length > 0 ? (
+              <ul className="mt-5 flex flex-wrap justify-center gap-2">
+                {trendingHashtags.map((hashtag) => (
+                  <li key={hashtag.slug}>
+                    <Link
+                      href={`/${locale}/hashtags/${hashtag.slug}`}
+                      className="pin-chip"
+                    >
+                      #{hashtag.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <ExploreGrid tiles={page.items} locale={locale} />
+            <Suspense fallback={null}>
+              <LoadMore
+                locale={locale}
+                initialCursor={page.nextCursor}
+                initialCount={page.items.length}
+              />
+            </Suspense>
+          </>
+        )}
+
+        {trendingHashtags.length > 0 && page.items.length > 0 ? (
+          <section className="mt-16 border-t border-line pt-8">
+            <h2 className="pin-heading mb-4">{t.trendingTags}</h2>
+            <ul className="flex flex-wrap gap-2">
               {trendingHashtags.map((hashtag) => (
                 <li key={hashtag.slug}>
                   <Link
                     href={`/${locale}/hashtags/${hashtag.slug}`}
-                    className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs text-muted hover:text-ink"
+                    className="pin-chip"
                   >
                     #{hashtag.label}
+                    <span className="ms-1.5 opacity-70">{hashtag.count}</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          ) : null}
-        </div>
-      ) : (
-        <>
-          <ExploreGrid tiles={page.items} locale={locale} />
-          <Suspense fallback={null}>
-            <LoadMore
-              locale={locale}
-              initialCursor={page.nextCursor}
-              initialCount={page.items.length}
-            />
-          </Suspense>
-        </>
-      )}
-
-      {trendingHashtags.length > 0 && page.items.length > 0 ? (
-        <section className="mt-12 border-t border-line pt-6">
-          <h2 className="mb-3 text-xs uppercase tracking-[.14em] text-muted">{t.trendingTags}</h2>
-          <ul className="flex flex-wrap gap-2">
-            {trendingHashtags.map((hashtag) => (
-              <li key={hashtag.slug}>
-                <Link
-                  href={`/${locale}/hashtags/${hashtag.slug}`}
-                  className="inline-flex min-h-[36px] items-center rounded-full border border-line px-3 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
-                >
-                  #{hashtag.label}
-                  <span className="ms-1.5 opacity-70">{hashtag.count}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200">
-  <rect width="1600" height="1200" fill="#121116"/>
-  <g fill="none" stroke="#D8E0F2" stroke-width="3" opacity=".8">
-    <circle cx="800" cy="600" r="430"/><circle cx="800" cy="600" r="320"/><circle cx="800" cy="600" r="210"/><circle cx="800" cy="600" r="100"/>
-  </g>
-  <path d="M800 80 950 600 800 1120 650 600z" fill="#FF5A36" opacity=".9"/>
-  <text x="70" y="1100" fill="#F3F0E8" font-family="Arial" font-size="62">CULTURE / MOTION</text>
-</svg>

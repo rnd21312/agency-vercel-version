@@ -83,15 +83,16 @@ export default async function BlogArchive({
   const items = featured ? result.items.filter((post) => post.id !== featured.id) : result.items;
 
   return (
-    <div className="mx-auto max-w-frame px-gutter py-8 md:py-12">
-      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="discovery">
+    <div className="mx-auto max-w-[1280px] px-gutter py-8 md:py-16">
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="section-title">{t.title}</h1>
-          <p className="mt-2 max-w-prose text-muted">{t.intro}</p>
+          <h1 className="pin-display max-w-[16ch] text-balance">{t.title}</h1>
+          <p className="mt-4 max-w-prose text-base text-muted">{t.intro}</p>
         </div>
         <Link
           href={`/${locale}/blog/rss.xml`}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-line px-3 text-sm text-muted transition-colors hover:border-accent hover:text-ink"
+          className="pin-chip gap-2"
         >
           <Rss className="size-4" aria-hidden />
           {t.rss}
@@ -101,18 +102,20 @@ export default async function BlogArchive({
       <BlogFilters locale={locale} categories={categories} tags={tags} total={result.total} />
 
       {featured ? (
-        <div className="mb-8">
-          <p className="mb-3 text-xs uppercase tracking-[.14em] text-muted">{t.featured}</p>
+        <div className="mb-12">
+          <p className="mb-4 text-[12px] font-bold uppercase tracking-[.14em] text-accent">
+            {t.featured}
+          </p>
           <PostCard post={featured} locale={locale} featured priority />
         </div>
       ) : null}
 
       {items.length === 0 ? (
-        <p className="rounded-md border border-line bg-surface p-10 text-center text-muted">
+        <p className="rounded-[var(--radius-pin-lg,32px)] bg-surface-2 p-10 text-center text-muted">
           {t.empty}
         </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-[16px] sm:grid-cols-2 lg:grid-cols-3">
           {items.map((post, index) => (
             <li key={post.id}>
               <PostCard post={post} locale={locale} priority={!featured && index < 3} />
@@ -127,6 +130,7 @@ export default async function BlogArchive({
         totalPages={result.totalPages}
         basePath={`/${locale}/blog`}
       />
+    </div>
     </div>
   );
 }
