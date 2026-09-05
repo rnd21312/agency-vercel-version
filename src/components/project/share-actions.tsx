@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
 
 import { getDictionary } from "@/lib/dictionary";
@@ -28,7 +28,20 @@ export function ShareActions({
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
 
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  /**
+   * `navigator.share` does not exist on the server, so reading it during render
+   * made the server and the client disagree about this button and produced a
+   * hydration mismatch. `useSyncExternalStore` is the API for exactly this: the
+   * server snapshot is `false`, the client snapshot is the real capability, and
+   * React reconciles them after hydration without a state update in an effect.
+   * Support cannot change during a session, so the subscribe function is a
+   * no-op.
+   */
+  const canShare = useSyncExternalStore(
+    () => () => {},
+    () => typeof navigator.share === "function",
+    () => false,
+  );
 
   async function copy() {
     setFailed(false);
@@ -69,7 +82,7 @@ export function ShareActions({
         <button
           type="button"
           onClick={share}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line px-4 text-sm hover:border-accent"
+          className="pin-button pin-button-secondary"
         >
           <Share2 className="size-4" aria-hidden />
           {t.share}
@@ -79,7 +92,7 @@ export function ShareActions({
       <button
         type="button"
         onClick={copy}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-line px-4 text-sm hover:border-accent"
+        className="pin-button pin-button-secondary"
       >
         {copied ? (
           <Check className="size-4 text-success" aria-hidden />

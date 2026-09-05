@@ -449,16 +449,31 @@ deduplicated view count that stores nothing identifying.
       putting a `div` between `ul` and `li` and breaking list semantics. It is
       now a sibling that animates the previous element's children.
 
-## Not verified on this machine
+## B2.15 End-to-end suite running — DONE
 
-- [!] Playwright + axe end-to-end suite
-  - The suite and `playwright.config.ts` are written and typecheck, but
-    `npx playwright install chromium` fails in this sandbox ("Download failure"),
-    so **it has never been executed**. Run `npx playwright install chromium`
-    then `npm run test:e2e` on a machine with network access before trusting it.
-  - The behaviours it covers were instead verified by hand in a real browser:
-    routing, RTL on `<html>`, the editor toolbar and autosave, the contact form,
-    the leads inbox, and the signed-out dashboard boundary.
+- [x] Playwright + axe now execute: **62 tests pass** across desktop and mobile
+  - **AC:** `npm run test:e2e` with a seeded `./.pglite-e2e` database. Covers
+    routing, RTL on `<html>`, responsive overflow at seven widths, the article
+    editor, autosave, sign-out, the 404 boundary, robots, and health.
+  - The browser download was not a transient failure: Playwright's CDN returns
+    `403 — not available in your location` here. The config now drives a locally
+    installed Chrome via `channel`, with `PLAYWRIGHT_CHANNEL=` to opt back into
+    the bundled build where the download works.
+
+### Defects the suite found on its first real run
+
+- [x] axe: the accent red measured **4.41:1** on the cream card surface, under
+      the 4.5:1 needed for text. Added `--accent-text`, a notch darker, used for
+      accent text only; fills keep the exact brand red.
+- [x] The config used `127.0.0.1` while the dev server binds `localhost`.
+      Next 16 blocks cross-origin dev resources, so client chunks never loaded
+      and **no interactive component hydrated** — four dashboard tests failed
+      against pages that had rendered correctly on the server.
+- [x] `ShareActions` read `navigator.share` during render, which does not exist
+      on the server, causing a hydration mismatch on every project page. Now
+      `useSyncExternalStore` with a `false` server snapshot. A test asserts it.
+
+## Not verified on this machine
 - [!] S3 storage, SMTP delivery, Plausible and PostHog
   - No bucket, relay or analytics account exists on this host. Each adapter is
     implemented against the same interface as the local driver and reports its

@@ -111,10 +111,16 @@ npm test          # Vitest: unit + integration against an in-memory PGlite
 npm run test:e2e  # Playwright: real browser, real server
 ```
 
-The Playwright suite needs browsers:
+The Playwright suite drives a locally installed Chrome by default, because
+Playwright's browser CDN returns `403 — not available in your location` in some
+regions, which makes the bundled download impossible rather than merely slow.
+Install Chrome (or Edge, with `PLAYWRIGHT_CHANNEL=msedge`) and the suite runs
+as-is.
+
+Where `npx playwright install` does work, use the bundled browsers instead:
 
 ```bash
-npx playwright install chromium
+PLAYWRIGHT_CHANNEL= npx playwright test
 ```
 
 It runs its own dev server on port 3100 with `PGLITE_DIR=./.pglite-e2e`, so it
@@ -125,3 +131,13 @@ first with:
 ```bash
 PGLITE_DIR=./.pglite-e2e npm run db:setup
 ```
+
+Then:
+
+```bash
+E2E_EMAIL=owner@nawa.local E2E_PASSWORD='your-password' npm run test:e2e
+```
+
+The base URL is `localhost`, not `127.0.0.1`, and that matters: Next 16 blocks
+cross-origin requests to dev resources, so hitting the server by IP stops client
+chunks loading and interactive components never hydrate.

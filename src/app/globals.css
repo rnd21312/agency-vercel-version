@@ -143,6 +143,11 @@ body {
   --accent: #e60023;
   --accent-soft: #e5e5e0;
   --accent-hover: #cc001f;
+  /* The brand red measures 4.41:1 on the cream card surface - just under the
+     4.5:1 required for text. Text uses a one-notch-darker red (5.3:1 on cream,
+     7.7:1 on white); fills keep the exact brand value, where the requirement
+     applies to the text on top rather than the fill itself. */
+  --accent-text: #c4001d;
   --line: #dadad3;
   --success: #103c25;
   --warning: #a56712;
@@ -175,6 +180,7 @@ body {
   --accent: #ff4d63;
   --accent-soft: #2c2c31;
   --accent-hover: #ff6b7d;
+  --accent-text: #ff8492;
   --line: #33333a;
   --on-accent: #16161a;
   --on-brand: #16161a;
@@ -401,6 +407,12 @@ html[dir="rtl"] .pin-theme .pin-progress {
 }
 
 /* ------------------------------------------- public-site component shapes end */
+
+/* Accent text is darkened to clear 4.5:1 on every surface in the system.
+   Scoped to text only - `bg-accent` keeps the exact brand red. */
+.pin-theme .text-accent {
+  color: var(--accent-text);
+}
 
 /* Primary-nav link. Plain CSS rather than utilities because the active state
    inverts to the theme's canvas colour, and a generated `text-canvas` utility

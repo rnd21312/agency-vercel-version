@@ -14,10 +14,14 @@ test.describe("public pages", () => {
     test(`${path} renders with one h1 and no console errors`, async ({ page }) => {
       const errors: string[] = [];
       page.on("console", (message) => {
-        // Hydration noise from browser extensions is not the app's failure.
-        if (message.type() === "error" && !message.text().includes("hydrat")) {
-          errors.push(message.text());
-        }
+        if (message.type() !== "error") return;
+        const text = message.text();
+        // Harness noise, not the app: hydration warnings injected by browser
+        // extensions, and the dev server's hot-reload socket, which does not
+        // exist in a production build.
+        if (text.includes("hydrat")) return;
+        if (text.includes("_next/hmr")) return;
+        errors.push(text);
       });
 
       const response = await page.goto(path);
@@ -35,7 +39,12 @@ test.describe("public pages", () => {
     const serious = results.violations.filter((v) =>
       ["serious", "critical"].includes(v.impact ?? ""),
     );
-    expect(serious.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+    // Name the offending element, not just the rule: a bare rule id sends the
+    // next reader hunting through the page for it.
+    const detail = serious.flatMap((v) =>
+      v.nodes.map((node) => `${v.id} :: ${node.target.join(" ")} :: ${node.failureSummary ?? ""}`),
+    );
+    expect(detail).toEqual([]);
   });
 
   test("Arabic renders right to left on the document element", async ({ page }) => {
@@ -72,6 +81,18 @@ test.describe("public pages", () => {
     // Reloading the shared URL must produce the same page, not a 404.
     const reloaded = await page.reload();
     expect(reloaded?.status()).toBe(200);
+  });
+
+  test("a project page hydrates without a mismatch", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error" && message.text().includes("hydrat")) {
+        errors.push(message.text());
+      }
+    });
+    await page.goto("/en/work/sahra-hospitality");
+    await expect(page.getByRole("button", { name: /copy link/i })).toBeVisible();
+    expect(errors).toEqual([]);
   });
 
   test("legacy /work and /insights URLs still resolve", async ({ page }) => {
