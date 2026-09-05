@@ -181,6 +181,99 @@ These were found by actually running the app, not by reading the code:
 
 ---
 
+---
+
+# Brief 2 — Explore, blog publishing, navigation, theme
+
+## B2.1 Visual theme — DONE
+
+- [x] Semantic token system: dark blue / pastel gray / restrained purple
+  - **AC:** Components reference `--canvas/--surface/--brand/--accent/...`, never raw hex.
+    Purple is confined to primary actions and active states.
+- [x] Light, dark and system options, persisted
+  - **AC:** Three-state selector; `next-themes` persists and applies before paint (no flash).
+- [x] One consistent focus ring; borders/spacing over shadows; restrained radii
+  - **AC:** Single `:focus-visible` rule; `--radius-media` reduced to 0.5rem.
+
+## B2.2 Mobile-first responsiveness — PARTIAL
+
+- [x] Safe-area utilities, 44px touch targets, no horizontal overflow
+  - **AC:** Verified at 375px: 3-column grid, scrollable chip rows, nothing clipped.
+- [x] Arabic typography: increased leading, no negative tracking in RTL
+- [x] Stable media aspect ratios and responsive `sizes`
+- [ ] Sweep every screen at 320 / 360 / 390 / 430 / 768 / 1024 / 1440
+- [ ] Landscape orientation pass; software-keyboard behaviour
+
+## B2.3 Public navigation — DONE
+
+- [x] Desktop header: logo, Explore, Services, Studio, Blog, search, locale, theme, CTA
+- [x] Mobile fixed bottom nav (Home / Explore / Search / Blog / Account) with safe areas,
+      active state, accessible labels, filter preservation, hidden in the immersive viewer
+- [x] Bottom-sheet secondary menu with locale and theme
+  - **AC:** Verified in browser, en-LTR and ar-RTL, light and dark.
+
+## B2.4 Explore — DONE (discovery), PARTIAL (recommendations)
+
+- [x] `/[locale]/explore` with 3-column mobile grid and 2x2 editorial feature tiles from md
+- [x] Skeletons, stable ratios, video / multi-media / featured indicators, hover preview
+- [x] Cursor-paginated load-more via `/api/explore`; never loads the whole catalogue
+  - **AC:** 25 projects walked in pages of 7 with no duplicates or gaps (test).
+- [x] URL-driven search, debounce, recent searches, clear control, shareable URLs
+- [x] Filter chips, four sorts, trending tags and hashtags from real usage
+- [x] `/[locale]/tags/[slug]` and `/[locale]/hashtags/[slug]`
+- [x] Hashtag normalisation prevents case/spacing/punctuation duplicates
+- [x] `/work` archive 308s to `/explore`
+- [ ] Search suggestions dropdown wired to `searchSuggestions` (repo done, UI pending)
+
+## B2.5 Portfolio viewer — DONE (viewer), PENDING (social UI)
+
+- [x] Route-backed `/[locale]/work/[slug]`, direct URLs, refresh-safe
+- [x] Scroll-snap carousel: swipe, drag, prev/next, counter, dots, keyboard, fullscreen
+- [x] RTL-correct arrow semantics; video with poster, no autoplay, no unexpected audio
+- [x] Deep link to a media item (`?m=N`), reflected with replaceState
+- [x] Project content: client, year, services, tags, hashtags, credits, external link, related
+- [x] Privacy-conscious view count (daily-rotating HMAC, deduplicated, transactional)
+  - **AC:** Verified — first load 1, refresh stays 1.
+- [x] Share + copy link without an account, with honest failure reporting
+- [ ] Like / save / comment UI with optimistic updates and auth-preserving sign-in dialog
+- [ ] Desktop modal presentation with Explore scroll restoration
+
+## B2.6 Visitor accounts — PARTIAL
+
+- [x] Separate `visitor_users` table and separate signed-cookie session
+  - **AC:** No shared field between staff and visitor identity; suspension is immediate.
+- [x] Session revocation and "sign out everywhere"
+- [ ] Register / login / logout / verify / reset UI
+- [ ] Profile, saved projects, comment history, delete account, privacy controls
+
+## B2.7 Social layer — PARTIAL
+
+- [x] Likes and bookmarks: transactional, duplicate-proof, counters accurate
+  - **AC:** 8 concurrent likes = 8; replayed insert changes nothing; never negative.
+- [ ] Comments, replies (one level), edit window, report, moderation queue
+- [ ] Rate limiting on reactions and comments
+
+## B2.8 Blog — NOT STARTED
+
+- [ ] `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/blog/tag/[slug]`, `/blog/author/[slug]`
+- [ ] Decide canonical naming and redirect `/insights` accordingly
+- [ ] Archive: featured area, filters, pagination, RSS
+- [ ] Article: table of contents, share, related, prev/next, Article structured data
+
+## B2.9 Dashboard editors — NOT STARTED
+
+- [ ] Portfolio editor with every listed field and action, drag + keyboard media ordering
+- [ ] Rich blog editor (TipTap or Lexical), bilingual, autosave, revisions, slash menu
+- [ ] Per-locale SEO editor affecting real rendered metadata
+
+## B2.10 Motion, performance, testing, docs — NOT STARTED
+
+- [ ] GSAP passes for hero, grid reveals, viewer transitions, article reveal
+- [ ] Lighthouse targets; code-split editor away from public routes
+- [ ] Playwright + axe suites; `npm run test:e2e`
+- [ ] Documentation set
+
+
 ## Known local substitutions (production swaps)
 
 | Concern | Local (verifiable now) | Production |
