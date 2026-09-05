@@ -280,20 +280,144 @@ html[dir="rtl"] .pin-heading {
   border-color: var(--ink);
 }
 
+
+/* ------------------------------------------- public-site component shapes
+
+  DESIGN.md allows exactly three radii: 16px for most surfaces, 32px for large
+  cards and modals, and pill for chips, the search field, avatars and circular
+  icon buttons. Nothing sharp, nothing in between.
+
+  The shared `Button` ships pill-shaped for the dashboard, so it is squared to
+  16px here rather than edited, which keeps the CMS untouched.
+*/
+.pin-theme button,
+.pin-theme .pin-button,
+.pin-theme [role="button"] {
+  border-radius: var(--radius-pin, 16px);
+}
+
+/* Chips, the search field and circular controls opt back into the pill. */
+.pin-theme .pin-chip,
+.pin-theme .pin-nav-link,
+.pin-theme .rounded-full {
+  border-radius: 9999px;
+}
+
+/* One focus treatment everywhere, visible on every surface in both themes. */
+.pin-theme :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------- motion
+
+  Every effect below is transform or opacity only, so it composites and does no
+  layout work per frame. All of it is disabled by the reduced-motion block
+  further down, which is why none of it carries meaning on its own.
+*/
+
+/* Card lift. The system has no shadows, so depth comes from scale and a
+   slight lift rather than an elevation change. */
+.pin-theme .pin-lift {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    background-color 220ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pin-theme .pin-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.pin-theme .pin-lift:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Buttons press rather than change colour abruptly. */
+.pin-theme .pin-button {
+  transition:
+    background-color 150ms ease,
+    transform 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.pin-theme .pin-button:active {
+  transform: scale(0.97);
+}
+
+/* Media inside a card scales within its frame; the frame itself never moves,
+   so a hovered tile cannot push the masonry around. */
+.pin-theme .pin-zoom {
+  overflow: hidden;
+}
+
+.pin-theme .pin-zoom img,
+.pin-theme .pin-zoom video {
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pin-theme .pin-zoom:hover img,
+  .pin-theme .pin-zoom:hover video {
+    transform: scale(1.04);
+  }
+}
+
+/* Underline that draws from the leading edge. `transform-origin` follows the
+   writing direction so it grows from the right in Arabic. */
+.pin-theme .pin-underline {
+  position: relative;
+}
+
+.pin-theme .pin-underline::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+html[dir="rtl"] .pin-theme .pin-underline::after {
+  transform-origin: right center;
+}
+
+.pin-theme .pin-underline:hover::after,
+.pin-theme .pin-underline:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* Reading progress for the article page. */
+.pin-theme .pin-progress {
+  transform-origin: left center;
+}
+
+html[dir="rtl"] .pin-theme .pin-progress {
+  transform-origin: right center;
+}
+
+/* ------------------------------------------- public-site component shapes end */
+
 /* Primary-nav link. Plain CSS rather than utilities because the active state
    inverts to the theme's canvas colour, and a generated `text-canvas` utility
    does not pick up the scoped redefinition - which rendered the label black on
    black. */
-.pin-nav-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 1rem;
-  border-radius: 9999px;
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ink);
-  transition: background-color 150ms ease;
+@layer components {
+  .pin-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 150ms ease;
+  }
 }
 
 .pin-nav-link:hover {
@@ -306,18 +430,20 @@ html[dir="rtl"] .pin-heading {
 }
 
 /* Pill chip. Active flips fully inverted, per the system. */
-.pin-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 9999px;
-  background: var(--surface-2);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
+@layer components {
+  .pin-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
 }
 
 .pin-chip[aria-pressed="true"],
@@ -504,18 +630,23 @@ html[dir="rtl"] .pin-theme .section-title {
 
 /* Primary and secondary buttons: 16px radius, never sharp, never pill except
    for chips and circular controls. */
-.pin-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding-inline: 1.25rem;
-  border-radius: var(--radius-pin, 16px);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  transition: background-color 150ms ease;
+@layer components {
+  /* In the components layer so a `hidden` utility still wins: without it the
+     `display` here beat Tailwind and the desktop-only header action appeared
+     on mobile. */
+  .pin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-pin, 16px);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 150ms ease;
+  }
 }
 
 .pin-button-primary {

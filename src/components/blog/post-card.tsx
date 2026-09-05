@@ -28,7 +28,7 @@ export function PostCard({
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface",
+        "pin-lift group relative flex flex-col overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface",
         featured && "rounded-[var(--radius-pin-lg,32px)] md:grid md:grid-cols-2 md:items-stretch",
       )}
     >
@@ -38,7 +38,7 @@ export function PostCard({
         tabIndex={-1}
         aria-hidden
       >
-        <div className={cn("relative w-full bg-surface-2", featured ? "aspect-[4/3]" : "aspect-[16/10]")}>
+        <div className={cn("pin-zoom relative w-full bg-surface-2", featured ? "aspect-[4/3]" : "aspect-[16/10]")}>
           {post.cover ? (
             <Image
               src={post.cover.url}

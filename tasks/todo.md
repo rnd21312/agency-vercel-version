@@ -416,6 +416,39 @@ deduplicated view count that stores nothing identifying.
     `text-canvas` utility does not pick up the scoped token. Replaced with a
     plain-CSS `.pin-nav-link` rule; measured white on black afterwards.
 
+## B2.14 Component pass, motion and interaction — DONE
+
+- [x] Every public component moved onto the system vocabulary
+  - **AC:** Buttons squared to 16px (pill kept only for chips, search, avatars
+    and circular controls), one focus treatment site-wide, contact form and
+    carousel controls rebuilt on the tokens. Shared `Button`, `Input` and
+    `Textarea` are overridden inside `.pin-theme` rather than edited, so the
+    dashboard is untouched.
+- [x] Premium motion layer
+  - **AC:** Staggered grid entrance, card lift, media zoom inside a fixed frame
+    (so a hovered tile cannot push the masonry), button press, direction-aware
+    underline. Transform and opacity only; the whole layer is disabled under
+    `prefers-reduced-motion`.
+- [x] Pointer ring and back-to-top
+  - **AC:** Ring mounts only on a fine pointer with motion allowed, is
+    `pointer-events: none`, and leaves the native cursor visible. Back-to-top
+    leaves the tab order while hidden and respects the motion preference.
+    Verified absent on a 390px touch viewport.
+- [x] Colour audit
+  - **AC:** No raw hex, no Tailwind palette colour and no hardcoded
+    black/white left on the public site; every surface reads a token.
+
+### Defects found by measuring during this pass
+
+- [x] Carousel controls were `--brand` with white text. `--brand` inverts
+      between themes, so the icons disappeared in dark mode. Now canvas/ink.
+- [x] `.pin-button` set `display` outside a cascade layer, which beat Tailwind's
+      `hidden` utility and put the desktop-only header action on mobile. The
+      display-setting classes now sit in `@layer components`.
+- [x] The grid stagger first wrapped the list in a `display: contents` element,
+      putting a `div` between `ul` and `li` and breaking list semantics. It is
+      now a sibling that animates the previous element's children.
+
 ## Not verified on this machine
 
 - [!] Playwright + axe end-to-end suite

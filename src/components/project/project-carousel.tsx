@@ -200,7 +200,7 @@ export function ProjectCarousel({
               onClick={() => scrollToIndex(Math.max(index - 1, 0))}
               disabled={index === 0}
               aria-label={t.previousMedia}
-              className="tap-target absolute start-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_78%,transparent)] text-white disabled:opacity-30"
+              className="tap-target absolute start-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-canvas text-ink disabled:opacity-30"
             >
               {/* Chevron direction follows the writing direction. */}
               {rtl ? <ChevronRight className="size-5" aria-hidden /> : <ChevronLeft className="size-5" aria-hidden />}
@@ -210,7 +210,7 @@ export function ProjectCarousel({
               onClick={() => scrollToIndex(Math.min(index + 1, count - 1))}
               disabled={index === count - 1}
               aria-label={t.nextMedia}
-              className="tap-target absolute end-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_78%,transparent)] text-white disabled:opacity-30"
+              className="tap-target absolute end-2 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full bg-canvas text-ink disabled:opacity-30"
             >
               {rtl ? <ChevronLeft className="size-5" aria-hidden /> : <ChevronRight className="size-5" aria-hidden />}
             </button>
@@ -221,14 +221,14 @@ export function ProjectCarousel({
           type="button"
           onClick={() => setFullscreen((v) => !v)}
           aria-label={fullscreen ? t.exitFullscreen : t.fullscreen}
-          className="tap-target absolute end-2 top-2 grid size-11 place-items-center rounded-full bg-[color-mix(in_srgb,var(--brand)_78%,transparent)] text-white"
+          className="tap-target absolute end-2 top-2 grid size-11 place-items-center rounded-full bg-canvas text-ink"
         >
           {fullscreen ? <Minimize2 className="size-4" aria-hidden /> : <Maximize2 className="size-4" aria-hidden />}
         </button>
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-4">
-        <div className={cn("min-w-0 flex-1", fullscreen && "text-white")}>
+        <div className={cn("min-w-0 flex-1", fullscreen && "text-[var(--canvas)]")}>
           {media[index]?.caption ? (
             <p className="truncate text-sm text-muted">{media[index].caption}</p>
           ) : null}
@@ -254,7 +254,7 @@ export function ProjectCarousel({
             </ul>
             <p
               aria-live="polite"
-              className={cn("text-xs tabular-nums", fullscreen ? "text-white/80" : "text-muted")}
+              className={cn("text-xs tabular-nums", fullscreen ? "text-[var(--canvas)]/80" : "text-muted")}
             >
               {t.mediaPosition(index + 1, count)}
             </p>

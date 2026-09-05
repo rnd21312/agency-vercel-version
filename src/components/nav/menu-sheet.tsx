@@ -53,7 +53,7 @@ export function MenuSheet({
         ) : (
           <button
             type="button"
-            className="tap-target grid size-10 place-items-center rounded-md text-muted transition-colors hover:bg-ink/8 hover:text-ink dark:hover:bg-white/10"
+            className="tap-target grid size-10 place-items-center rounded-full text-muted transition-colors hover:bg-ink/8 hover:text-ink dark:hover:bg-white/10"
             aria-label={t.openMenu}
           >
             <Menu className="size-[1.15rem]" aria-hidden />

@@ -5,6 +5,8 @@ import { isLocale, locales } from "@/lib/i18n";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { BottomNav } from "@/components/nav/bottom-nav";
+import { PointerRing } from "@/components/motion/pointer-ring";
+import { BackToTop } from "@/components/motion/back-to-top";
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ locale }));
@@ -31,6 +33,10 @@ export default async function LocaleLayout({
         {children}
       </main>
       <SiteFooter locale={locale} />
+      {/* Enhancements only: both no-op on touch devices and under
+          reduced motion, and neither can intercept a click. */}
+      <PointerRing />
+      <BackToTop locale={locale} />
       {/* Reads searchParams to preserve Explore filters, so it needs a boundary. */}
       <Suspense fallback={null}>
         <BottomNav locale={locale} />

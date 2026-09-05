@@ -7,7 +7,6 @@ import { ArrowUpRight, Check, Loader2, TriangleAlert } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
 import { submitContactAction, type ContactState } from "@/lib/actions/contact";
 
 /**
@@ -58,7 +57,7 @@ function SubmitButton({ locale }: { locale: Locale }) {
   const { pending } = useFormStatus();
   const copy = COPY[locale];
   return (
-    <Button type="submit" size="lg" variant="signal" disabled={pending}>
+    <button type="submit" className="pin-button pin-button-primary" disabled={pending}>
       {pending ? (
         <>
           <Loader2 className="size-4 animate-spin" aria-hidden />
@@ -70,7 +69,7 @@ function SubmitButton({ locale }: { locale: Locale }) {
           <ArrowUpRight className="size-4" aria-hidden />
         </>
       )}
-    </Button>
+    </button>
   );
 }
 
@@ -80,18 +79,18 @@ export function ContactForm({ locale }: { locale: Locale }) {
 
   if (state.status === "success") {
     return (
-      <div role="status" className="grid min-h-80 place-items-center border border-line p-6">
+      <div role="status" className="pin-feature pin-feature-soft grid min-h-80 place-items-center">
         <div className="text-center">
           {state.deliveryWarning ? (
             <>
               <TriangleAlert className="mx-auto mb-4 size-10 text-warning" aria-hidden />
-              <h2 className="text-3xl">{copy.successTitle}</h2>
+              <h2 className="section-title">{copy.successTitle}</h2>
               <p className="mx-auto mt-3 max-w-md text-warning">{copy.warning}</p>
             </>
           ) : (
             <>
               <Check className="mx-auto mb-4 size-10 text-success" aria-hidden />
-              <h2 className="text-3xl">{copy.successTitle}</h2>
+              <h2 className="section-title">{copy.successTitle}</h2>
               <p className="mt-3 text-muted">{copy.successBody}</p>
             </>
           )}
@@ -117,7 +116,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
       {state.status === "error" && state.message ? (
         <p
           role="alert"
-          className="rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger"
+          className="rounded-[var(--radius-pin,16px)] bg-danger/10 p-3 text-sm text-danger"
         >
           {state.message}
         </p>
@@ -165,7 +164,7 @@ export function ContactForm({ locale }: { locale: Locale }) {
           {copy.budgets.map((value) => (
             <label key={value} className="cursor-pointer">
               <input className="peer sr-only" name="budget" type="radio" value={value} />
-              <span className="inline-flex min-h-[44px] items-center rounded-full border border-line px-4 text-sm peer-checked:border-accent peer-checked:bg-accent peer-checked:text-on-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+              <span className="pin-chip peer-checked:bg-ink peer-checked:text-[var(--canvas)]">
                 {value}
               </span>
             </label>

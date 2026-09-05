@@ -51,7 +51,7 @@ export function ExploreTile({
       <Link
         href={`/${locale}/work/${tile.slug}`}
         aria-label={t.openProject(tile.title)}
-        className="block w-full overflow-hidden rounded-[var(--radius-pin,16px)] bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+        className="pin-lift pin-zoom block w-full rounded-[var(--radius-pin,16px)] bg-surface-2"
       >
         <div className="relative w-full" style={{ aspectRatio: aspectRatio(tile.cover) }}>
           {tile.cover ? (

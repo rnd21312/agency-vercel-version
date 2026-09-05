@@ -91,7 +91,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             <ThemeToggle locale={locale} />
             <Link
               href={`/${locale}/contact`}
-              className="ms-1 hidden h-10 items-center rounded-full bg-accent px-4 text-sm font-bold text-[var(--on-accent)] transition-colors hover:bg-accent-hover lg:inline-flex"
+              className="pin-button pin-button-primary ms-1 hidden lg:inline-flex"
             >
               {t.contact}
             </Link>

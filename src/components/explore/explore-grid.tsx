@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n";
 import type { ExploreTile as Tile } from "@/lib/repos/explore";
 import { ExploreTile, ExploreTileSkeleton } from "./explore-tile";
+import { StaggerReveal } from "@/components/motion/stagger-reveal";
 
 /**
  * The Explore masonry grid.
@@ -13,6 +14,9 @@ import { ExploreTile, ExploreTileSkeleton } from "./explore-tile";
  *
  * Column counts and the 8px gutter come from the same rule, so appended pages
  * from "load more" match the first page without repeating the breakpoints here.
+ *
+ * The entrance animation is a sibling rather than a wrapper, so the markup
+ * stays a plain `ul > li` list for screen readers.
  *
  * Note the reading-order caveat of column layout: content flows down column one
  * before column two. Explore is a browsing surface with no meaningful order
@@ -32,18 +36,21 @@ export function ExploreGrid({
   className?: string;
 }) {
   return (
-    <ul className={cn("pin-grid", className)}>
-      {tiles.map((tile, i) => (
-        <li key={tile.id}>
-          <ExploreTile
-            tile={tile}
-            locale={locale}
-            // Only the very first tiles compete for the LCP slot.
-            priority={startIndex + i < 4}
-          />
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={cn("pin-grid", className)}>
+        {tiles.map((tile, i) => (
+          <li key={tile.id}>
+            <ExploreTile
+              tile={tile}
+              locale={locale}
+              // Only the very first tiles compete for the LCP slot.
+              priority={startIndex + i < 4}
+            />
+          </li>
+        ))}
+      </ul>
+      <StaggerReveal />
+    </>
   );
 }
 
