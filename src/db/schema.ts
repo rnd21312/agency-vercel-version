@@ -171,6 +171,10 @@ export const mediaAssets = pgTable(
     width: integer("width"),
     height: integer("height"),
     checksum: text("checksum"),
+    /** Seconds, for video and audio assets. */
+    durationSeconds: real("duration_seconds"),
+    /** Poster frame shown before a video plays. */
+    posterMediaId: uuid("poster_media_id"),
     /** Normalised 0..1 focal point used by the responsive image component. */
     focalX: real("focal_x").notNull().default(0.5),
     focalY: real("focal_y").notNull().default(0.5),
@@ -282,6 +286,21 @@ export const projects = pgTable(
     scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
     /** Opaque token that unlocks `/[locale]/work/[slug]?preview=` for drafts. */
     previewToken: text("preview_token").notNull(),
+    /** Free-form credit lines, e.g. [{ role, name }]. Bilingual copy lives in
+     *  the value strings; roles are short enough to be locale-neutral. */
+    credits: jsonb("credits").$type<{ role: string; name: string }[]>().notNull().default([]),
+    externalUrl: text("external_url"),
+    /** Higher value = larger / earlier tile in the Explore grid. */
+    explorePriority: integer("explore_priority").notNull().default(0),
+    /**
+     * Denormalised counters. Always mutated with `col = col + 1` inside the
+     * same transaction as the row that causes the change, so concurrent writers
+     * cannot lose an increment.
+     */
+    likeCount: integer("like_count").notNull().default(0),
+    bookmarkCount: integer("bookmark_count").notNull().default(0),
+    commentCount: integer("comment_count").notNull().default(0),
+    viewCount: integer("view_count").notNull().default(0),
     createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
     updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -292,6 +311,9 @@ export const projects = pgTable(
     index("projects_status_idx").on(t.status),
     index("projects_published_idx").on(t.publishedAt),
     index("projects_sort_idx").on(t.sort),
+    // Drives the default Explore ordering: featured first, then priority, then date.
+    index("projects_explore_idx").on(t.status, t.explorePriority, t.publishedAt),
+    index("projects_views_idx").on(t.viewCount),
   ],
 );
 
@@ -390,6 +412,8 @@ export const posts = pgTable(
     featured: boolean("featured").notNull().default(false),
     /** Derived from block text on save; surfaced as "N min read". */
     readingMinutes: integer("reading_minutes").notNull().default(1),
+    commentCount: integer("comment_count").notNull().default(0),
+    viewCount: integer("view_count").notNull().default(0),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
     previewToken: text("preview_token").notNull(),

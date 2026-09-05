@@ -1,65 +1,292 @@
 @import "tailwindcss";
 
+/*
+  Nawa design tokens.
+
+  Components must use the semantic names below, never raw hex. Dark blue carries
+  authority (headers, primary surfaces), pastel gray keeps large surfaces calm,
+  and purple is reserved for primary actions and active state only - it is an
+  accent, never the dominant page colour.
+*/
+
 @theme inline {
   --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-brand: var(--brand);
+  --color-brand-2: var(--brand-2);
   --color-ink: var(--ink);
-  --color-mist: var(--mist);
-  --color-signal: var(--signal);
-  --color-acid: var(--acid);
-  --color-line: var(--line);
   --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-hover: var(--accent-hover);
+  --color-line: var(--line);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+
+  /* Legacy aliases: existing components referenced these names. */
+  --color-signal: var(--accent);
+  --color-mist: var(--surface-2);
+  --color-acid: var(--accent-soft);
+
   --spacing-gutter: clamp(1rem, 3vw, 3rem);
-  --radius-media: 0.75rem;
+  --radius-media: 0.5rem;
   --breakpoint-frame: 100rem;
 }
 
 :root {
-  --canvas: #f3f0e8;
-  --ink: #121116;
-  --mist: #d8e0f2;
-  --signal: #ff5a36;
-  --acid: #d7f45b;
-  --line: color-mix(in srgb, var(--ink) 17%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 58%, transparent);
+  color-scheme: light;
+
+  --canvas: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #e8eaf0;
+  --brand: #101a33;
+  --brand-2: #17264a;
+  --ink: #111827;
+  --muted: #596174;
+  --accent: #7967d8;
+  --accent-soft: #dcd7f5;
+  --accent-hover: #6756c7;
+  --line: #d5d9e2;
+  --success: #187a5b;
+  --warning: #a56712;
+  --danger: #b93845;
+
+  /* Text that sits on top of a filled accent or brand surface. */
+  --on-accent: #ffffff;
+  --on-brand: #f5f7fc;
 }
 
 .dark {
-  --canvas: #121116;
-  --ink: #f3f0e8;
-  --mist: #252633;
-  --line: color-mix(in srgb, var(--ink) 19%, transparent);
-  --muted: color-mix(in srgb, var(--ink) 62%, transparent);
+  color-scheme: dark;
+
+  --canvas: #081120;
+  --surface: #0f1b31;
+  --surface-2: #17243d;
+  --brand: #0f1b31;
+  --brand-2: #17243d;
+  --ink: #f5f7fc;
+  --muted: #aeb8cc;
+  --accent: #a697f2;
+  --accent-soft: #29264a;
+  --accent-hover: #b7abf8;
+  --line: #2a3853;
+  --success: #4cc79b;
+  --warning: #e0a44a;
+  --danger: #f0808f;
+
+  /* On the lighter dark-theme purple, dark text is the AA-compliant pairing. */
+  --on-accent: #101a33;
+  --on-brand: #f5f7fc;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--canvas); }
-body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Arial, "Noto Sans Arabic", sans-serif; text-rendering: optimizeLegibility; }
-::selection { background: var(--signal); color: white; }
-a { color: inherit; text-decoration: none; }
-button, input, textarea, select { font: inherit; }
-img { filter: saturate(.9); }
-.dark img { filter: saturate(.8) brightness(.84); }
+* {
+  box-sizing: border-box;
+}
 
-.max-w-frame { max-width: 100rem; }
-.eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-[dir="rtl"] .eyebrow { letter-spacing: 0; text-transform: none; }
-.display { font-size: clamp(3.4rem, 8.6vw, 9.5rem); line-height: .91; letter-spacing: -.075em; font-weight: 500; }
-[dir="rtl"] .display { line-height: 1.05; letter-spacing: -.045em; }
-.section-title { font-size: clamp(2.7rem, 5.7vw, 6.5rem); line-height: .95; letter-spacing: -.065em; font-weight: 500; }
-[dir="rtl"] .section-title { line-height: 1.08; letter-spacing: -.035em; }
-.page-shell { padding-inline: clamp(1rem, 3vw, 3rem); }
-.page-intro { padding-block: clamp(9rem, 18vw, 15rem) clamp(5rem, 9vw, 9rem); }
-.section-space { padding-block: clamp(5rem, 10vw, 10rem); }
-.text-balance { text-wrap: balance; }
-.text-muted { color: var(--muted); }
-.border-line { border-color: var(--line); }
+html {
+  scroll-behavior: smooth;
+  background: var(--canvas);
+  /* Stop iOS inflating text in landscape, which breaks the type scale. */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: Arial, "Noto Sans Arabic", sans-serif;
+  text-rendering: optimizeLegibility;
+  /* Guards against a single long unbroken Arabic or URL string forcing
+     horizontal scroll on 320px screens. */
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* One focus ring everywhere, visible against every surface in both themes. */
+:where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Images are content, not decoration - no global filter that dims real work. */
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------- layout */
+
+.max-w-frame {
+  max-width: 100rem;
+}
+
+.page-shell {
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+.page-intro {
+  padding-block: clamp(6rem, 14vw, 12rem) clamp(3rem, 8vw, 7rem);
+}
+
+.section-space {
+  padding-block: clamp(3.5rem, 9vw, 8rem);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.border-line {
+  border-color: var(--line);
+}
+
+/* --------------------------------------------------------- safe areas */
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-x {
+  padding-inline: max(1rem, env(safe-area-inset-left)) max(1rem, env(safe-area-inset-right));
+}
+
+/*
+  Reserves room for the fixed mobile bottom bar so sticky controls and page
+  actions are never covered by it.
+*/
+.pb-bottom-nav {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .pb-bottom-nav {
+    padding-bottom: 0;
+  }
+}
+
+/* Minimum comfortable touch target on pointer-coarse devices. */
+@media (pointer: coarse) {
+  .tap-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ------------------------------------------------------------ typography */
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] .eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.display {
+  font-size: clamp(2.5rem, 7.5vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 600;
+}
+
+/* Arabic needs more leading and no negative tracking to stay legible. */
+[dir="rtl"] .display {
+  line-height: 1.25;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+
+.section-title {
+  font-size: clamp(1.9rem, 4.6vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+}
+
+[dir="rtl"] .section-title {
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+[dir="rtl"] .prose-body {
+  line-height: 1.95;
+}
+
+.prose-body {
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------------ motion */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
-@keyframes drift { 0%,100% { transform: translate3d(-4%, -3%, 0) rotate(-4deg); } 50% { transform: translate3d(5%, 3%, 0) rotate(5deg); } }
-@keyframes marquee { to { transform: translateX(-50%); } }
-[dir="rtl"] .marquee-track { animation-direction: reverse; }
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
+[dir="rtl"] .marquee-track {
+  animation-direction: reverse;
+}
+
+/* Skeleton shimmer, disabled automatically by the reduced-motion block above. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.skeleton {
+  background: var(--surface-2);
+  animation: skeleton-pulse 1.5s ease-in-out infinite;
+}

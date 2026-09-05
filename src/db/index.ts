@@ -6,7 +6,11 @@ import { PGlite } from "@electric-sql/pglite";
 import { Pool } from "pg";
 
 import { env } from "@/lib/env";
-import * as schema from "./schema";
+import * as coreSchema from "./schema";
+import * as socialSchema from "./schema-social";
+
+/** Combined schema so relational queries can traverse editorial and social tables. */
+const schema = { ...coreSchema, ...socialSchema };
 
 /**
  * One database client for two drivers.
@@ -77,3 +81,4 @@ export async function closeDatabase(): Promise<void> {
 
 export { schema };
 export * from "./schema";
+export * from "./schema-social";
