@@ -11,7 +11,9 @@ export function MotionReveal({ children, className, delay = 0 }: { children: Rea
     if (!ref.current || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     const context = gsap.context(() => {
-      gsap.fromTo(ref.current, { y: 54, opacity: 0, clipPath: "inset(0 0 18% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 1, delay, ease: "power3.out", scrollTrigger: { trigger: ref.current, start: "top 88%", once: true } });
+      // `from` with `immediateRender: false` so the content is never left hidden
+      // when a trigger fails to fire. See stagger-reveal for the full reasoning.
+      gsap.from(ref.current, { y: 54, opacity: 0, clipPath: "inset(0 0 18% 0)", duration: 1, delay, ease: "power3.out", immediateRender: false, scrollTrigger: { trigger: ref.current, start: "top 95%", once: true } });
     }, ref);
     return () => context.revert();
   }, [delay]);

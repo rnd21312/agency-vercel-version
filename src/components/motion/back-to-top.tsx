@@ -39,7 +39,7 @@ export function BackToTop({ locale }: { locale: Locale }) {
         const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
       }}
-      className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] end-4 z-40 grid size-12 place-items-center rounded-full bg-ink text-[var(--canvas)] transition-all duration-300 lg:bottom-6 ${
+      className={`fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] end-4 z-40 grid size-12 place-items-center rounded-full bg-ink text-[var(--canvas)] transition-[opacity,transform] duration-300 lg:bottom-6 ${
         shown ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"
       }`}
     >

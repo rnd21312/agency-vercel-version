@@ -239,7 +239,7 @@ export default async function ProjectPage({
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-pin,16px)] bg-accent px-4 text-sm font-bold text-on-accent transition-colors hover:bg-accent-hover"
             >
               {t.visitProject}
-              <ArrowUpRight className="size-4" aria-hidden />
+              <ArrowUpRight className="rtl-mirror size-4" aria-hidden />
             </a>
           ) : null}
 

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { IBM_Plex_Sans_Arabic, Inter } from "next/font/google";
+import { Readex_Pro, Space_Grotesk } from "next/font/google";
 
 import "./globals.css";
 import { Providers } from "@/components/providers";
@@ -9,24 +9,22 @@ import { direction, isLocale } from "@/lib/i18n";
 /**
  * Typeface pairing.
  *
- * Inter for Latin and IBM Plex Sans Arabic for Arabic. They are chosen for each
- * other rather than paired after the fact: both are humanist sans faces with
- * comparable stroke contrast and x-height, so a bilingual page does not look
- * like two different brands. Arabic is loaded at heavier weights because Arabic
- * letterforms read lighter than Latin at the same nominal weight.
+ * Space Grotesk gives Latin copy a technical, futuristic voice without hurting
+ * body readability. Readex Pro supplies the requested contemporary Arabic
+ * voice while preserving correct joins and a complete Arabic character set.
  *
  * `next/font` self-hosts both, so there is no render-blocking request to
  * Google, no layout shift (`display: swap` with a matched fallback), and no
  * third-party connection from the visitor's browser.
  */
-const inter = Inter({
+const latin = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-latin",
   weight: ["400", "500", "600", "700"],
 });
 
-const arabic = IBM_Plex_Sans_Arabic({
+const arabic = Readex_Pro({
   subsets: ["arabic"],
   display: "swap",
   variable: "--font-arabic",
@@ -71,7 +69,7 @@ export default async function RootLayout({
       lang={locale}
       dir={dir}
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${arabic.variable}`}
+      className={`${latin.variable} ${arabic.variable}`}
       suppressHydrationWarning
     >
       <body>

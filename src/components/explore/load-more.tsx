@@ -87,10 +87,14 @@ export function LoadMore({
 
   // Running start index per appended page, computed without mutating across
   // renders so the large-tile rhythm stays stable.
-  const offsets = pages.reduce<number[]>((acc, tiles, index) => {
-    acc.push((acc[index - 1] ?? initialCount) + (index === 0 ? 0 : pages[index - 1].length));
-    return acc;
-  }, []);
+  const offsets = pages.reduce<{ values: number[]; next: number }>(
+    (acc, tiles) => {
+      acc.values.push(acc.next);
+      acc.next += tiles.length;
+      return acc;
+    },
+    { values: [], next: initialCount },
+  ).values;
 
   return (
     <>

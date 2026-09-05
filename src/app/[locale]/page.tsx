@@ -6,6 +6,9 @@ import { notFound } from "next/navigation";
 import { isLocale } from "@/lib/i18n";
 import { getDictionary, formatDate } from "@/lib/dictionary";
 import { MotionReveal } from "@/components/motion-reveal";
+import { MistBackground } from "@/components/motion/mist-background";
+import { KineticText } from "@/components/motion/kinetic-text";
+import { ScrollCue } from "@/components/motion/scroll-cue";
 import { ExploreGrid } from "@/components/explore/explore-grid";
 import { listClients, listServices, listTestimonials } from "@/lib/repos/site";
 import { listExploreProjects } from "@/lib/repos/explore";
@@ -45,30 +48,39 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
   return (
     <>
-      {/* Hero: cream wash, one display headline, one accent action. */}
-      <section className="bg-surface px-gutter pb-14 pt-16 text-center md:pb-20 md:pt-24">
+      {/* Hero: drifting mist behind a single display headline and one accent
+          action. The backdrop is decorative and never intercepts a pointer. */}
+      <section className="directional-hero relative isolate overflow-hidden bg-surface px-gutter pb-12 pt-16 text-center md:pb-16 md:pt-24">
+        <MistBackground />
         <div className="mx-auto max-w-[1280px]">
           <p className="eyebrow text-accent">
             {t.home.eyebrow} · {new Date().getFullYear()}
           </p>
-          <h1 className="display mx-auto mt-5 max-w-[18ch] text-balance">{hero}</h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <KineticText
+            as="h1"
+            text={hero}
+            className="directional-hero-copy display mx-auto mt-5 max-w-[18ch] text-balance"
+          />
+          <p className="directional-hero-copy mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">{intro}</p>
+          <div className="directional-hero-actions mt-9 flex flex-wrap justify-center gap-3">
             <Link href={`/${locale}/contact`} className="pin-button pin-button-primary">
               {t.nav.contact}
             </Link>
-            <Link href={`/${locale}/explore`} className="pin-button pin-button-secondary">
+            <Link href={`/${locale}/explore`} className="pin-button pin-glass">
               {t.home.allWork}
             </Link>
+          </div>
+          <div className="mt-12">
+            <ScrollCue locale={locale} targetId="home-capabilities" />
           </div>
         </div>
       </section>
 
       {/* Category tiles: the studio's services as a quick-scan row. */}
       {services.length > 0 ? (
-        <section className="page-shell section-space">
+        <section id="home-capabilities" className="page-shell section-space">
           <div className="mx-auto max-w-[1280px]">
-            <h2 className="section-title">{t.home.capabilitiesLead}</h2>
+            <KineticText text={t.home.capabilitiesLead} className="section-title" />
             <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
               {services.map((service) => (
                 <li key={service.id}>
@@ -105,7 +117,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 <article
                   className={`pin-feature ${index % 2 === 1 ? "pin-feature-soft" : ""} grid items-center gap-8 md:grid-cols-2`}
                 >
-                  <div className={index % 2 === 1 ? "md:order-2" : ""}>
+                  <div className={`directional-feature-copy ${index % 2 === 1 ? "md:order-2" : ""}`}>
                     <p className="eyebrow text-accent">{tile.clientName ?? t.home.selected}</p>
                     <h3 className="section-title mt-4 text-balance">{tile.title}</h3>
                     {tile.summary ? (
@@ -116,10 +128,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                       className="pin-button pin-button-primary mt-7"
                     >
                       {t.explore.openProject(tile.title)}
-                      <ArrowUpRight className="size-4" aria-hidden />
+                      <ArrowUpRight className="rtl-mirror size-4" aria-hidden />
                     </Link>
                   </div>
-                  <div className={index % 2 === 1 ? "md:order-1" : ""}>
+                  <div className={`directional-feature-media ${index % 2 === 1 ? "md:order-1" : ""}`}>
                     {/* 4:5 portrait, capped so a wide viewport does not turn one
                         feature row into a full screen of photograph. */}
                     <div className="relative mx-auto aspect-[4/5] w-full max-w-[20rem] overflow-hidden rounded-[var(--radius-pin-lg,32px)] bg-surface-2">
@@ -147,8 +159,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <section className="page-shell section-space">
         <div className="mx-auto max-w-[1280px]">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-            <h2 className="section-title">{t.home.selected}</h2>
-            <Link href={`/${locale}/explore`} className="pin-button pin-button-secondary">
+            <KineticText text={t.home.selected} className="section-title" />
+            <Link href={`/${locale}/explore`} className="pin-button pin-glass">
               {t.home.allWork}
             </Link>
           </div>
@@ -185,7 +197,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       {testimonials.length > 0 ? (
         <section className="page-shell section-space">
           <div className="mx-auto max-w-[1280px]">
-            <h2 className="section-title">{t.home.testimonials}</h2>
+            <KineticText text={t.home.testimonials} className="section-title" />
             <div className="mt-8 grid gap-4 md:grid-cols-2">
               {testimonials.slice(0, 2).map((item) => (
                 <figure key={item.id} className="pin-feature pin-feature-soft">
@@ -217,8 +229,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <section className="page-shell section-space">
           <div className="mx-auto max-w-[1280px]">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-              <h2 className="section-title">{t.home.insights}</h2>
-              <Link href={`/${locale}/blog`} className="pin-button pin-button-secondary">
+              <KineticText text={t.home.insights} className="section-title" />
+              <Link href={`/${locale}/blog`} className="pin-button pin-glass">
                 {t.home.allInsights}
               </Link>
             </div>

@@ -89,8 +89,8 @@
   box-sizing: border-box;
 }
 
-/* Arabic pages lead with the Arabic face so Latin fragments inside Arabic text
-   (client names, URLs) still fall back to Inter rather than a system default. */
+/* Arabic pages lead with Readex Pro. Latin fragments still fall back to Space
+   Grotesk rather than a system default. */
 html[dir="rtl"] body {
   font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
 }
@@ -128,7 +128,7 @@ body {
   theme-specific classes and work unchanged in both.
 
   Typography follows DESIGN.md's own substitution note: the source face is
-  proprietary, so Inter is used with the display tracking the system specifies.
+  proprietary, so Space Grotesk supplies the technical display voice.
 */
 .pin-theme {
   color-scheme: light;
@@ -165,6 +165,65 @@ body {
 
   background: var(--canvas);
   color: var(--ink);
+  text-align: start;
+}
+
+/* Use a physical right alignment in Arabic. This avoids inherited `start`
+   values being overridden by utility classes on nested content. */
+html[dir="rtl"] .pin-theme,
+html[dir="rtl"] .pin-theme :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  li,
+  dt,
+  dd,
+  blockquote,
+  figcaption,
+  label,
+  a,
+  button,
+  input,
+  textarea,
+  select
+) {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Public hero copy follows reading direction. Arabic copy starts at the right
+   edge instead of retaining the centred Latin composition. */
+html[dir="rtl"] .pin-theme .directional-hero {
+  text-align: right;
+}
+
+html[dir="rtl"] .pin-theme .directional-hero-copy {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+
+html[dir="rtl"] .pin-theme .directional-hero-actions {
+  justify-content: flex-start;
+}
+
+html[dir="rtl"] .pin-theme .rtl-mirror {
+  transform: scaleX(-1);
+}
+
+/* A feature always reads copy first in Arabic: text on the right, visual on
+   the left. English keeps the alternating editorial layout. */
+@media (min-width: 768px) {
+  html[dir="rtl"] .pin-theme .directional-feature-copy {
+    order: 1;
+  }
+
+  html[dir="rtl"] .pin-theme .directional-feature-media {
+    order: 2;
+  }
 }
 
 .dark .pin-theme {
@@ -407,6 +466,74 @@ html[dir="rtl"] .pin-theme .pin-progress {
 }
 
 /* ------------------------------------------- public-site component shapes end */
+
+/* Glass surface.
+
+   Translucency plus a backdrop blur, over the page rather than over an opaque
+   fill. `background-color` still carries enough opacity to keep text legible
+   where `backdrop-filter` is unsupported (older Firefox), so the button never
+   becomes unreadable - it simply loses the blur. */
+@layer components {
+  .pin-glass {
+    background: color-mix(in srgb, var(--canvas) 62%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    color: var(--ink);
+  }
+}
+
+.pin-glass:hover {
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* Kinetic heading words. `both` fill keeps the pre-start state only during the
+   delay and holds the natural end state afterwards, so an interrupted or
+   never-started animation still leaves the text readable. */
+@keyframes kinetic-rise {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+[data-kinetic="run"] [data-word] {
+  animation: kinetic-rise 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: var(--kinetic-delay, 0ms);
+}
+
+/* The scroll cue dot falls and repeats. Transform only. */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.scroll-cue-dot {
+  animation: scroll-cue 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* The header condenses once the reader leaves the top of the page: the bar
+   tightens and gains a hairline, so it reads as chrome rather than content. */
+.pin-header {
+  transition:
+    height 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
 
 /* Accent text is darkened to clear 4.5:1 on every surface in the system.
    Scoped to text only - `bg-accent` keeps the exact brand red. */

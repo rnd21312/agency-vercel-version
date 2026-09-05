@@ -187,6 +187,7 @@ const en = {
     required: "Required",
     offline: "You appear to be offline.",
     backToTop: "Back to top",
+    scrollDown: "Scroll to content",
   },
 };
 
@@ -359,6 +360,7 @@ const ar: Dictionary = {
     required: "مطلوب",
     offline: "يبدو أنك غير متصل بالإنترنت.",
     backToTop: "العودة إلى الأعلى",
+    scrollDown: "التمرير إلى المحتوى",
   },
 };
 

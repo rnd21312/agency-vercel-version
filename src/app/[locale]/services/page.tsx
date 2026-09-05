@@ -57,7 +57,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
                       ) : null}
                       <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-accent">
                         {t.services.deliver}
-                        <ArrowUpRight className="size-4" aria-hidden />
+                        <ArrowUpRight className="rtl-mirror size-4" aria-hidden />
                       </span>
                     </span>
                   </Link>

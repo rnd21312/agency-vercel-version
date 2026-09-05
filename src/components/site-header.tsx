@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -36,6 +36,18 @@ export function SiteHeader({ locale }: { locale: Locale }) {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   const onHome = pathname === `/${locale}`;
 
+  // Compact mode: the bar tightens and gains a glass backdrop once the reader
+  // leaves the top of the page, so it reads as chrome over content rather than
+  // as part of the hero. A passive listener toggling one class is cheaper than
+  // animating the header itself on every frame.
+  const [condensed, setCondensed] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setCondensed(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
     <>
       <a
@@ -46,12 +58,17 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       </a>
 
       <header
-        // No rule on the home hero; a hairline everywhere else.
-        className={`sticky top-0 z-50 border-b bg-canvas ${
-          onHome ? "border-transparent" : "border-line"
+        className={`pin-header sticky top-0 z-50 border-b ${
+          condensed
+            ? "pin-glass border-line"
+            : `bg-canvas ${onHome ? "border-transparent" : "border-line"}`
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-2 px-gutter">
+        <div
+          className={`mx-auto flex max-w-[1280px] items-center gap-2 px-gutter ${
+            condensed ? "h-14" : "h-16"
+          }`}
+        >
           <Link
             href={`/${locale}`}
             // The wordmark is a Latin brand mark; without an explicit direction

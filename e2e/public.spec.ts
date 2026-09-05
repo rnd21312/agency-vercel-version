@@ -47,10 +47,49 @@ test.describe("public pages", () => {
     expect(detail).toEqual([]);
   });
 
-  test("Arabic renders right to left on the document element", async ({ page }) => {
+  test("animated headings end up visible, not stuck mid-animation", async ({ page }) => {
+    await page.goto("/en");
+    // A word-entrance animation that fails to complete leaves words translated
+    // out of their clip box, which reads as a heading with its first words
+    // missing. This asserts the end state, not the animation.
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+    const stuck = await page.evaluate(() => {
+      const words = [...document.querySelectorAll("[data-word]")];
+      return words.filter((word) => {
+        const style = getComputedStyle(word);
+        return style.opacity !== "1" || style.transform !== "none";
+      }).length;
+    });
+    expect(stuck, "words left mid-animation").toBe(0);
+
+    // The visible words must still read as the full sentence, with spacing.
+    const visible = await page.evaluate(() => {
+      const holder = document.querySelector("h1 [aria-hidden]") as HTMLElement | null;
+      return holder?.innerText.replace(/\s+/g, " ").trim() ?? "";
+    });
+    expect(visible.split(" ").length).toBeGreaterThan(1);
+  });
+
+  test("Arabic uses RTL layout, right-aligned copy, and the Arabic typeface", async ({ page }, testInfo) => {
     await page.goto("/ar");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+
+    const presentation = await page.locator(".directional-hero").first().evaluate((hero) => ({
+      align: getComputedStyle(hero).textAlign,
+      font: getComputedStyle(document.body).fontFamily,
+    }));
+    expect(presentation.align).toBe("right");
+    expect(presentation.font).toMatch(/Readex.Pro/i);
+
+    if (testInfo.project.name === "desktop") {
+      const copy = await page.locator(".directional-feature-copy").first().boundingBox();
+      const media = await page.locator(".directional-feature-media").first().boundingBox();
+      expect(copy).not.toBeNull();
+      expect(media).not.toBeNull();
+      expect(copy!.x).toBeGreaterThan(media!.x);
+    }
   });
 
   test("English renders left to right", async ({ page }) => {

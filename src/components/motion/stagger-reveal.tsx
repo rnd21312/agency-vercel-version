@@ -31,18 +31,21 @@ export function StaggerReveal({ step = 0.05 }: { step?: number }) {
 
     const context = gsap.context(() => {
       gsap.registerPlugin(ScrollTrigger);
-      gsap.fromTo(
-        items,
-        { y: 24, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.55,
-          ease: "power2.out",
-          stagger: { each: step, from: "start" },
-          scrollTrigger: { trigger: root, start: "top 92%", once: true },
-        },
-      );
+      // `from` with `immediateRender: false`, not `fromTo`: the hidden state is
+      // applied only when the trigger actually fires. With `fromTo` the element
+      // is hidden the moment the tween is created, so if the trigger never
+      // runs - a stale ScrollTrigger measurement, a failed refresh, an element
+      // already past the start point - the content stays invisible forever.
+      // Failing visible is the only acceptable default for text.
+      gsap.from(items, {
+        y: 24,
+        opacity: 0,
+        duration: 0.55,
+        ease: "power2.out",
+        stagger: { each: step, from: "start" },
+        immediateRender: false,
+        scrollTrigger: { trigger: root, start: "top 95%", once: true },
+      });
     }, root);
 
     return () => context.revert();

@@ -66,7 +66,7 @@ function SubmitButton({ locale }: { locale: Locale }) {
       ) : (
         <>
           {copy.submit}
-          <ArrowUpRight className="size-4" aria-hidden />
+          <ArrowUpRight className="rtl-mirror size-4" aria-hidden />
         </>
       )}
     </button>

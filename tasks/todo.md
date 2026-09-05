@@ -473,6 +473,50 @@ deduplicated view count that stores nothing identifying.
       on the server, causing a hydration mismatch on every project page. Now
       `useSyncExternalStore` with a `false` server snapshot. A test asserts it.
 
+## B2.16 Background, motion components and floating navigation — DONE
+
+The Framer marketplace modules named in the brief could not be used. Three
+independent reasons, in order of decisiveness:
+
+1. `framer.com/m/*.js` returns **403** from this location - the same geo-block
+   that stops the Playwright CDN and the Figma MCP.
+2. Loading them needs `script-src` widened to a third-party host on every page.
+   That is a real security downgrade for a site with a CMS behind it.
+3. They are licensed for use inside Framer and import the Framer runtime
+   (`framer`, property controls, `RenderTarget`), which does not exist here.
+
+Each was rebuilt as an original on the project's own tokens, with no CSP change.
+
+- [x] Interactive mist backdrop on the hero
+  - **AC:** Radial fields painted to a 240px canvas and upscaled, leaning toward
+    the pointer. Chosen over blurred DOM layers, which force a full-screen
+    re-rasterise every frame. Decorative, `aria-hidden`, no pointer capture,
+    reads theme tokens so it cannot introduce an off-system colour, paints one
+    static frame under reduced motion, and stops when the tab is hidden.
+- [x] Floating pill bottom navigation: wordmark plus Home, Explore, Blog
+  - **AC:** Detached rounded bar clear of the safe-area inset. Search was left
+    out because the header field is the site's search and a duplicate would cost
+    a fifth of a 320px bar.
+- [x] Glass button, compact navbar, scroll cue, pill carousel, kinetic headings
+  - **AC:** Glass surface keeps enough background opacity to stay readable
+    where `backdrop-filter` is unsupported. Header condenses past 24px of
+    scroll. Scroll cue is a real button that scrolls to the next section.
+    Team carousel is scroll-snap, so touch and trackpad behave natively and it
+    works before hydration; arrows swap for RTL.
+
+### Defect found and fixed during verification
+
+- [x] **The hero headline disappeared.** A GSAP `from`/`fromTo` word animation
+      left inline transforms behind when its context was reverted or its trigger
+      never fired, so the first words sat outside their clip box. Three JS
+      attempts still failed intermittently. Rewritten as a CSS keyframe with
+      `both` fill: an animation cannot strand inline styles, and if the class is
+      never applied the text simply renders. `MotionReveal` and `StaggerReveal`
+      were switched to `from` + `immediateRender: false` for the same reason.
+      A word-spacing bug surfaced next - trailing whitespace inside an
+      `inline-block` is trimmed, running every word together - fixed by moving
+      the separator outside the clip box. An e2e test now asserts the end state.
+
 ## Not verified on this machine
 - [!] S3 storage, SMTP delivery, Plausible and PostHog
   - No bucket, relay or analytics account exists on this host. Each adapter is

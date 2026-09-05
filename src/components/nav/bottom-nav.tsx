@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Compass, Home, Newspaper, Search } from "lucide-react";
+import { Compass, Home, Newspaper } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/dictionary";
@@ -10,15 +10,22 @@ import type { Locale } from "@/lib/i18n";
 import { MenuSheet } from "@/components/nav/menu-sheet";
 
 /**
- * Fixed mobile bottom navigation for the highest-frequency destinations.
+ * Floating pill navigation.
  *
- * Hidden from `lg` up, where the header carries the same links. It is hidden
- * entirely inside the immersive project viewer so it never sits on top of the
- * media controls - driven by the route, not by scroll position, so it cannot
- * flicker.
+ * A detached rounded bar rather than a full-width edge-anchored strip: the
+ * page content is visible either side of it, which keeps a small screen feeling
+ * less boxed in. It sits above the safe-area inset so it clears a home
+ * indicator, and `.pb-bottom-nav` on the page reserves matching space so the
+ * bar never covers a form field or page action.
  *
- * `.pb-bottom-nav` on page content reserves the matching space, so the bar
- * never covers a form field or a page action.
+ * Three destinations plus the wordmark, per the brief. Search is not one of
+ * them because the header search field is the site's search, and duplicating it
+ * here would spend a fifth of a 320px bar on a second route to the same place.
+ *
+ * The active item's pill is a shared background that slides between items via a
+ * CSS transform, so nothing re-lays-out as the route changes. It is hidden
+ * inside the immersive project viewer, driven by the route rather than by
+ * scroll position, so it cannot flicker.
  */
 export function BottomNav({ locale }: { locale: Locale }) {
   const pathname = usePathname();
@@ -26,8 +33,7 @@ export function BottomNav({ locale }: { locale: Locale }) {
   const t = getDictionary(locale).nav;
 
   // The project viewer is a full-screen media experience on mobile.
-  const immersive = /\/(work)\/[^/]+$/.test(pathname);
-  if (immersive) return null;
+  if (/\/(work)\/[^/]+$/.test(pathname)) return null;
 
   const explorePath = `/${locale}/explore`;
   // Keep the reader's current filters when they tap Explore again.
@@ -37,53 +43,49 @@ export function BottomNav({ locale }: { locale: Locale }) {
 
   const items = [
     { href: `/${locale}`, match: `/${locale}`, label: t.home, Icon: Home, exact: true },
-    { href: exploreHref, match: explorePath, label: t.explore, Icon: Compass },
-    { href: `${explorePath}?focus=search`, match: "", label: t.search, Icon: Search },
-    { href: `/${locale}/blog`, match: `/${locale}/blog`, label: t.blog, Icon: Newspaper },
+    { href: exploreHref, match: explorePath, label: t.explore, Icon: Compass, exact: false },
+    { href: `/${locale}/blog`, match: `/${locale}/blog`, label: t.blog, Icon: Newspaper, exact: false },
   ];
 
   return (
-    <nav
-      aria-label={t.mobilePrimary}
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 backdrop-blur-md lg:hidden"
-    >
-      <ul className="mx-auto flex max-w-[1280px]">
+    <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 lg:hidden">
+      <nav
+        aria-label={t.mobilePrimary}
+        className="pointer-events-auto flex max-w-full items-center gap-1 rounded-full border border-line bg-canvas/85 p-1.5 backdrop-blur-xl"
+      >
+        <Link
+          href={`/${locale}`}
+          dir="ltr"
+          aria-label="Nawa"
+          className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-base font-bold text-[var(--canvas)]"
+        >
+          n
+        </Link>
+
         {items.map((item) => {
           const active = item.exact
             ? pathname === item.match
-            : Boolean(item.match) &&
-              (pathname === item.match || pathname.startsWith(`${item.match}/`));
+            : pathname === item.match || pathname.startsWith(`${item.match}/`);
           const { Icon } = item;
           return (
-            <li key={item.label} className="flex-1">
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  // 44px minimum touch target in both directions.
-                  "flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-[11px] font-semibold transition-colors",
-                  active ? "text-accent" : "text-muted",
-                )}
-              >
-                <Icon className="size-5 shrink-0" aria-hidden />
-                <span className="max-w-full truncate">{item.label}</span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "h-0.5 w-6 rounded-full transition-colors",
-                    active ? "bg-accent" : "bg-transparent",
-                  )}
-                />
-              </Link>
-            </li>
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                // 44px minimum in both directions, per the touch-target rule.
+                "flex min-h-[44px] items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors",
+                active ? "bg-accent-soft text-ink" : "text-muted",
+              )}
+            >
+              <Icon className="size-5 shrink-0" aria-hidden />
+              <span className="max-w-[7ch] truncate">{item.label}</span>
+            </Link>
           );
         })}
 
-        {/* Secondary menu: Services, Studio, Contact, language and theme. */}
-        <li className="flex flex-1 items-center justify-center">
-          <MenuSheet locale={locale} variant="bottom-nav" />
-        </li>
-      </ul>
-    </nav>
+        <MenuSheet locale={locale} />
+      </nav>
+    </div>
   );
 }

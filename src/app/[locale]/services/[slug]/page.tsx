@@ -46,7 +46,7 @@ export default async function ServicePage({
           </div>
           <Link href={`/${locale}/contact`} className="pin-button pin-button-primary">
             {t.nav.contact}
-            <ArrowUpRight className="size-4" aria-hidden />
+            <ArrowUpRight className="rtl-mirror size-4" aria-hidden />
           </Link>
         </div>
       </section>
