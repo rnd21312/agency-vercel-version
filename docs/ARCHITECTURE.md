@@ -7,33 +7,49 @@ read, Server Actions write, and Route Handlers exist only where a non-HTML
 response is genuinely needed (auth callbacks, health, cron, RSS, the Explore
 pagination endpoint).
 
+The two surfaces are separated by route group, so the URLs stay exactly what
+they were - `(frontend)` and `(dashboard)` are organisational and never appear
+in a path.
+
 ```text
 src/
 ├── app/
-│   ├── [locale]/                 public site (server components)
+│   ├── (frontend)/[locale]/      public site (server components)
 │   │   ├── explore/              portfolio grid, search, filters
 │   │   ├── work/[slug]/          project viewer
 │   │   ├── blog/                 archive, category, tag, author, rss.xml
 │   │   ├── services/, studio/, contact/
 │   │   ├── tags/[slug]/, hashtags/[slug]/
 │   │   ├── work/, insights/      308 redirects to the canonical names
-│   ├── dashboard/
+│   ├── (dashboard)/dashboard/
 │   │   ├── (auth)/               login, forgot-password, reset-password
 │   │   └── (app)/                signed-in CMS
 │   ├── api/{auth,health,cron/publish,explore,client-error}/
 │   ├── not-found.tsx             404 boundary + stored-redirect lookup
 │   ├── robots.ts, sitemap.ts     generated from the database
-│   └── globals.css               the whole token system
-├── components/{blog,dashboard,project,ui}/
+│   └── layout.tsx, page.tsx      root shell and the / → /en redirect
+├── components/
+│   ├── ui/                       primitives: button, input, textarea, pagination
+│   ├── cards/, buttons/, text/   the recurring surfaces, controls and type
+│   ├── forms/                    contact, login, password reset
+│   ├── layout/                   header, footer, nav/, providers, locale switch
+│   ├── motion/, three/           GSAP scroll scenes and WebGL
+│   └── blog/, explore/, project/, dashboard/    feature compositions
+├── services/                     reads; services/admin/ for dashboard queries
+├── actions/                      Server Actions, one module per domain
+├── schemas/                      Zod input contracts, one per domain
+├── styles/                       the token system, split by concern
 ├── db/{index.ts,schema.ts,schema-discovery.ts}
 ├── lib/
-│   ├── actions/                  Server Actions, one module per domain
 │   ├── auth/                     permissions, sessions, password, reset, rate limit
-│   ├── repos/                    queries; repos/admin/ for dashboard queries
-│   ├── {cache,email,storage,analytics,sanitize,slug,env,prose}.ts
+│   ├── {cache,email,storage,analytics,sanitize,slug,env,prose,cursor}.ts
 │   └── i18n.ts
 └── proxy.ts                      locale header, optimistic session check
 ```
+
+`lib` is infrastructure with no domain knowledge; `services` know about the
+data model; `actions` are the only writers and are the only place
+`requirePermission` is called for a mutation.
 
 ## Data model
 
@@ -59,9 +75,9 @@ the file header records that so nobody re-adds them by accident.
 ## Request flow
 
 ```text
-Public page   → server component → repos/*      → localized entity → HTML
-Dashboard     → server component → repos/admin/* → HTML
-Mutation      → Server Action → Zod → requirePermission → repo → audit → revalidate
+Public page   → server component → services/*       → localized entity → HTML
+Dashboard     → server component → services/admin/* → HTML
+Mutation      → Server Action → schemas/* → requirePermission → service → audit → revalidate
 Upload        → Server Action → size/MIME/sniff/sharp → storage → media_assets row
 404           → not-found.tsx → findRedirect(path) → 308, or the 404 page
 ```
@@ -101,12 +117,12 @@ a mail outage loses nothing and the visitor is told.
 **The marketing pages read the database.** Home, Services, Studio and the
 footer previously rendered a hard-coded array from `lib/content.ts`, so nothing
 an editor published ever appeared on them. They now go through
-`lib/repos/site.ts` and that file is deleted. Interface strings stayed behind in
+`services/site.service.ts` and `lib/content.ts` is deleted. Interface strings stayed behind in
 `lib/dictionary.ts`, which is where chrome belongs — a section heading is not
 content an editor should have to manage.
 
-**Two visual systems, scoped.** The whole public site carries the system in
-`DESIGN.md`: warm-cream chrome, a column masonry of 16px-radius cards at 8px
+**Two visual systems, scoped.** The whole public site carries one system: a
+column masonry of 16px-radius cards at 8px
 gutters, pill chips, boxed form fields, and a single saturated accent reserved
 for primary actions. It is applied through a `.pin-theme` class on the public
 layout that redefines the existing semantic tokens, so components need no
@@ -125,7 +141,7 @@ save.
 
 **Structured content is data-driven.** Services, team, clients, testimonials and
 FAQs share one shape — a base row plus one translation row per locale, ordered by
-`sort`, toggled by `active`. `lib/repos/admin/structured.ts` describes them in a
+`sort`, toggled by `active`. `services/admin/structured.service.ts` describes them in a
 registry and one editor component renders all five; adding a collection is a
 table entry, not another CRUD stack.
 

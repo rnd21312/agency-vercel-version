@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { db } from "@/db";
 import { clients, serviceTranslations, services, teamMemberTranslations, teamMembers } from "@/db/schema";
-import { listClients, listHomeProjects, listServices, listTeam } from "@/lib/repos/site";
+import { listClients, listHomeProjects, listServices, listTeam } from "@/services/site.service";
 
 import { migrateTestDatabase, truncateAll } from "../helpers/db";
 import { makeProject } from "../helpers/factories";

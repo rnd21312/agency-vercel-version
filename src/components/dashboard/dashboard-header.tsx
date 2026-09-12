@@ -6,9 +6,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { LogOut, Menu, UserRound, X } from "lucide-react";
 
-import { ThemeToggle } from "@/components/theme-toggle";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
-import { logoutAction } from "@/lib/actions/auth";
+import { logoutAction } from "@/actions/auth.action";
 import { ROLE_LABELS, type Resource } from "@/lib/auth/permissions";
 import type { Role } from "@/db/schema";
 
@@ -46,7 +45,7 @@ export function DashboardHeader({
           <button
             type="button"
             aria-label="Open dashboard navigation"
-            className="grid size-10 place-items-center rounded-lg hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal lg:hidden dark:hover:bg-white/10"
+            className="grid size-10 place-items-center rounded-lg hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal lg:hidden"
           >
             <Menu className="size-5" aria-hidden />
           </button>
@@ -73,13 +72,11 @@ export function DashboardHeader({
       </Dialog.Root>
 
       <div className="ms-auto flex items-center gap-1">
-        <ThemeToggle />
-
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button
               type="button"
-              className="ms-2 flex items-center gap-2 rounded-full py-1 pe-2 ps-1 hover:bg-ink/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal dark:hover:bg-white/10"
+              className="ms-2 flex items-center gap-2 rounded-full py-1 pe-2 ps-1 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal"
             >
               <span
                 aria-hidden
@@ -107,7 +104,7 @@ export function DashboardHeader({
               <DropdownMenu.Item asChild>
                 <Link
                   href="/dashboard/profile"
-                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-ink/5 dark:data-[highlighted]:bg-white/10"
+                  className="flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm outline-none data-[highlighted]:bg-white/10"
                 >
                   <UserRound className="size-4" aria-hidden />
                   Your profile
@@ -124,7 +121,7 @@ export function DashboardHeader({
                 <DropdownMenu.Item asChild onSelect={(event) => event.preventDefault()}>
                   <button
                     type="submit"
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-start text-sm outline-none data-[highlighted]:bg-ink/5 dark:data-[highlighted]:bg-white/10"
+                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-start text-sm outline-none data-[highlighted]:bg-white/10"
                   >
                     <LogOut className="size-4" aria-hidden />
                     Sign out

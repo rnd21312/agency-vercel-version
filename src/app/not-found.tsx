@@ -2,7 +2,7 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { permanentRedirect, redirect } from "next/navigation";
 
-import { findRedirect } from "@/lib/repos/admin/redirects";
+import { findRedirect } from "@/services/admin/redirects.service";
 import { logger } from "@/lib/logger";
 
 /**

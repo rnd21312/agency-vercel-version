@@ -7,8 +7,8 @@ const buttonVariants = cva("inline-flex items-center justify-center gap-2 whites
   variants: {
     variant: {
       default: "bg-ink text-canvas hover:bg-accent hover:text-on-accent",
-      outline: "border border-line bg-transparent hover:bg-ink hover:text-canvas dark:hover:bg-canvas dark:hover:text-ink",
-      ghost: "hover:bg-ink/5 dark:hover:bg-white/10",
+      outline: "border border-line bg-transparent hover:bg-canvas hover:text-ink",
+      ghost: "hover:bg-white/10",
       // The accent is light purple in dark mode, so white text on it fails
       // contrast. `--on-accent` flips with the theme.
       signal: "bg-accent text-on-accent hover:bg-accent-hover",

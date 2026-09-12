@@ -3,8 +3,8 @@ import { timingSafeEqual } from "node:crypto";
 
 import { env } from "@/lib/env";
 import { logger } from "@/lib/logger";
-import { publishDueProjects } from "@/lib/repos/admin/projects";
-import { publishDuePosts } from "@/lib/repos/admin/posts";
+import { publishDueProjects } from "@/services/admin/projects.service";
+import { publishDuePosts } from "@/services/admin/posts.service";
 import { revalidatePosts, revalidateProjects } from "@/lib/cache";
 
 /**

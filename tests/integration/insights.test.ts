@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm";
 
 import { db } from "@/db";
 import { seoRecords, users } from "@/db/schema";
-import { seoIssues, viewSummary } from "@/lib/repos/admin/insights";
-import { listStaff, listUsers, otherOwnerCount, setUserStatus } from "@/lib/repos/admin/users";
+import { seoIssues, viewSummary } from "@/services/admin/insights.service";
+import { listStaff, listUsers, otherOwnerCount, setUserStatus } from "@/services/admin/users.service";
 import { projectViews } from "@/db/schema-discovery";
 
 import { migrateTestDatabase, truncateAll } from "../helpers/db";

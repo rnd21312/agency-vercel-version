@@ -5,8 +5,8 @@ import {
   listTrendingHashtags,
   listTrendingTags,
   searchSuggestions,
-} from "@/lib/repos/explore";
-import { decodeCursor, encodeCursor } from "@/lib/repos/cursor";
+} from "@/services/explore.service";
+import { decodeCursor, encodeCursor } from "@/lib/cursor";
 
 import { migrateTestDatabase, truncateAll } from "../helpers/db";
 import { makeClient, makeHashtag, makeMedia, makeProject, makeTag } from "../helpers/factories";

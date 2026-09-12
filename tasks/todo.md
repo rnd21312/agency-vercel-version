@@ -517,6 +517,47 @@ Each was rebuilt as an original on the project's own tokens, with no CSP change.
       `inline-block` is trimmed, running every word together - fixed by moving
       the separator outside the clip box. An e2e test now asserts the end state.
 
+## Slice — Hero: the black hole sequence
+
+- [x] Scroll-reversible hero: CSS `position: sticky` stage, one scrubbed number
+  - **AC:** **Verified** — scrolled to 3 200px and back to 0 in Chrome; the
+    opening frame (range, headline, description) is restored exactly. The old
+    hero could not recover, because `SceneExit`'s entry tween and its scrubbed
+    exit wrote the same transforms on the same nodes from opposite directions.
+    The stage now has exactly one scroll consumer, writing two elements that
+    nothing else touches, and the pin is native sticky rather than
+    `ScrollTrigger.pin`.
+- [x] The four-phase score in `src/components/three/hero-phases.ts`
+  - **AC:** **Verified** by screenshot at each beat — the disc rises from behind
+    the summit while the copy fades; a held beat; the range sinks and the sky
+    drains to black; the camera falls into the core and the frame goes black.
+- [x] Black hole model, tinted to the site palette
+  - **AC:** `public/models/blackhole/scene.gltf` (CC BY 4.0, credited in
+    `MODEL_CREDITS` and rendered in the footer). Its emissive maps and base
+    colours are tinted toward `--accent`, read from the stylesheet at runtime -
+    no hex literal in a component.
+- [x] Models lit from the site tokens rather than a neutral rig
+  - **AC:** Hemisphere, key and a low accent lamp all take their colours from
+    `--accent` / `--accent-hover` / `--canvas` / `--ink` via `theme-colors.ts`.
+- [x] Frame-relative sizing measured from the *opening* camera
+  - **AC:** Fixed a real bug found in the browser: both models sized themselves
+    against `camera.position.z`, which the dive mutates. A re-measure taken
+    mid-dive produced a negative frame height, a negative scale and an inverted
+    range. `frameHeightAt()` uses the constant opening camera.
+- [x] Loading state ahead of the heavy 3D models
+  - **AC:** **Verified** — `.hero-loader` covers the stage on load and is
+    removed from the DOM once both models resolve *or fail*, with a 10s safety
+    reveal so a failed chunk can never leave the headline hidden. An e2e test
+    asserts both the visible state and the removal.
+- [x] Scrollbars hidden site-wide without disabling scrolling
+  - **AC:** `scrollbar-width: none` plus the WebKit pseudo-element in
+    `02-base.css`; `overflow` untouched, so wheel, touch, keyboard and skip
+    links all still scroll.
+- [x] Hero stripped back to headline and description
+  - **AC:** Eyebrow, both buttons, the scroll cue and the line field are gone
+    from the opening scene; the contact and work links still live in the header
+    and in the sections below, so nothing became unreachable.
+
 ## Not verified on this machine
 - [!] S3 storage, SMTP delivery, Plausible and PostHog
   - No bucket, relay or analytics account exists on this host. Each adapter is

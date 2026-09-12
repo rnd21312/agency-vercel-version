@@ -1,0 +1,87 @@
+/* Design tokens: the two palettes and the Tailwind @theme bridge.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/*
+  Nawa design tokens.
+
+  Components must use the semantic names below, never raw hex. There are two
+  palettes and only two: this file's `:root` (the dashboard CMS - dark blue
+  with a purple accent) and `.pin-theme` further down (the public site - near
+  black with an electric blue accent). The site is dark-only, so neither has a
+  light variant and there is no runtime theme switching.
+*/
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-brand: var(--brand);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-hover: var(--accent-hover);
+  --color-line: var(--line);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  /* Text colours for filled brand/accent surfaces, which stay dark regardless
+     of the surrounding surface, so they must not follow --ink. */
+  --color-on-brand: var(--on-brand);
+  --color-on-accent: var(--on-accent);
+
+  /* Legacy alias still referenced by the dashboard chrome. */
+  --color-signal: var(--accent);
+
+  --spacing-gutter: clamp(1rem, 3vw, 3rem);
+  --radius-media: 0.5rem;
+  --breakpoint-frame: 100rem;
+}
+
+/*
+  The dashboard's token set. The site is dark-only, so there is exactly one
+  palette here - no light block, no `.dark` override, no runtime theme class to
+  keep in sync. (`.dark` is still written statically on <html> because some
+  third-party components key off it.)
+
+  The public site redefines every one of these names under `.pin-theme` below.
+*/
+:root {
+  color-scheme: dark;
+
+  --canvas: #081120;
+  --surface: #0f1b31;
+  --surface-2: #17243d;
+  --brand: #0f1b31;
+  --ink: #f5f7fc;
+  --muted: #aeb8cc;
+  --accent: #a697f2;
+  --accent-soft: #29264a;
+  --accent-hover: #b7abf8;
+  --line: #2a3853;
+  --success: #4cc79b;
+  --warning: #e0a44a;
+  --danger: #f0808f;
+
+  /* Text that sits on top of a filled accent or brand surface. On this
+     lighter purple, dark text is the AA-compliant pairing. */
+  --on-accent: #101a33;
+  --on-brand: #f5f7fc;
+}
+
+/* ---------------------------------------------------------------------------
+   Loader
+
+   The liquid loader's three gradient stops, kept here rather than as literals
+   inside the component so the one rule about raw hex in components holds. The
+   values are the "Aurora" preset the loader was designed against; they are a
+   deliberately separate ramp from the site accent, because the loader is the
+   only moment the reader is looking at nothing else.
+   --------------------------------------------------------------------------- */
+:root {
+  --loader-a: #a7f3d0;
+  --loader-b: #60a5fa;
+  --loader-c: #c084fc;
+  --loader-glow: #60a5fa55;
+}
+

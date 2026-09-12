@@ -19,7 +19,7 @@ import {
   trashMediaAction,
   updateMediaAction,
   uploadMediaAction,
-} from "@/lib/actions/admin";
+} from "@/actions/admin.action";
 
 /**
  * Media library grid, uploader and metadata editor.

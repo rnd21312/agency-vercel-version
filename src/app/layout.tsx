@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Readex_Pro, Space_Grotesk } from "next/font/google";
+import { Readex_Pro, Space_Grotesk, Fraunces, JetBrains_Mono } from "next/font/google";
 
-import "./globals.css";
-import { Providers } from "@/components/providers";
+import "@/styles/globals.css";
+import { Providers } from "@/components/layout/providers";
 import { direction, isLocale } from "@/lib/i18n";
 
 /**
@@ -31,6 +31,27 @@ const arabic = Readex_Pro({
   weight: ["400", "500", "600", "700"],
 });
 
+/**
+ * bunqlabs.com-design.md's editorial/mono pairing, scoped to headings and the
+ * cinematic hero (see styles/tokens.css `--font-serif`/`--font-mono` usage) rather
+ * than replacing the sitewide body face - Larken is licensed, so Fraunces
+ * stands in as the free look-alike serif.
+ */
+const serif = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-serif",
+  weight: ["300", "400"],
+  style: ["normal", "italic"],
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
+  weight: ["300", "400", "500"],
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL || "http://localhost:3000"),
   title: { default: "Nawa Studio — Brand & Digital", template: "%s — Nawa Studio" },
@@ -46,10 +67,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#081120" },
-  ],
+  // The site is dark-only, so the browser chrome matches unconditionally.
+  themeColor: "#000000",
 };
 
 export default async function RootLayout({
@@ -65,12 +84,13 @@ export default async function RootLayout({
   const dir = direction(locale);
 
   return (
+    // `dark` is static: the site has one theme, so there is no runtime class
+    // swap to guard against and no hydration mismatch to suppress.
     <html
       lang={locale}
       dir={dir}
       data-scroll-behavior="smooth"
-      className={`${latin.variable} ${arabic.variable}`}
-      suppressHydrationWarning
+      className={`dark ${latin.variable} ${arabic.variable} ${serif.variable} ${mono.variable}`}
     >
       <body>
         <Providers dir={dir}>{children}</Providers>

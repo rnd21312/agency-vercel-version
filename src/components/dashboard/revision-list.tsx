@@ -1,7 +1,7 @@
 "use client";
 
 import { ActionButton } from "@/components/dashboard/ui";
-import { restoreProjectRevisionAction } from "@/lib/actions/projects";
+import { restoreProjectRevisionAction } from "@/actions/projects.action";
 
 /**
  * Revision history.

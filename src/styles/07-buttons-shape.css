@@ -1,0 +1,29 @@
+/* The radius vocabulary and the shared focus ring.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+
+/* ------------------------------------------- public-site component shapes
+
+  bunqlabs.com-design.md allows exactly two radii: 8px for cards and other
+  surfaces, pill for buttons, chips, the search field, avatars and circular
+  icon buttons. Nothing sharp, nothing in between.
+*/
+.pin-theme button,
+.pin-theme .pin-button,
+.pin-theme [role="button"] {
+  border-radius: 9999px;
+}
+
+/* Chips, the search field and circular controls opt back into the pill. */
+.pin-theme .pin-chip,
+.pin-theme .pin-nav-link,
+.pin-theme .rounded-full {
+  border-radius: 9999px;
+}
+
+/* One focus treatment everywhere, visible on every surface in both themes. */
+.pin-theme :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+

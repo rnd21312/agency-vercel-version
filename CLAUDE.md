@@ -29,9 +29,14 @@ presented as real claims.
 
 - Public pages are server components by default.
 - Add `"use client"` only at the smallest interactive boundary.
-- Reads go through `src/lib/repos/*`; dashboard reads through `src/lib/repos/admin/*`.
-- Writes are Server Actions in `src/lib/actions/*`: parse with Zod, then
-  `requirePermission`, then the repo, then audit, then revalidate.
+- Reads go through `src/services/*.service.ts`; dashboard reads through
+  `src/services/admin/*.service.ts`.
+- Writes are Server Actions in `src/actions/*.action.ts`: parse with a schema
+  from `src/schemas/*.schema.ts`, then `requirePermission`, then the service,
+  then audit, then revalidate.
+- Input contracts live in `src/schemas`, never inline in an action. A shape
+  written twice in two actions drifts; `content.schema.ts` exists because it
+  already had.
 - **The DAL is the authorization boundary, never `proxy.ts`.** Proxy code does
   not run for Server Actions invoked from a loaded page. Every page and every
   mutation must call `requirePermission` / `requirePermissionPage` itself.
@@ -47,7 +52,10 @@ presented as real claims.
 
 ## Design Rules
 
-- Use the semantic tokens in `globals.css`; never a raw hex value in a component.
+- Use the semantic tokens in `src/styles/01-tokens.css`; never a raw hex value in
+  a component. The stylesheet is split by concern under `src/styles/`, and the
+  numeric prefixes are the load order - `src/styles/globals.css` explains why
+  reordering them is not safe.
 - Filled brand or accent surfaces pair with `--on-brand` / `--on-accent`. `--ink`
   inverts between themes and will disappear on them.
 - Purple is an accent for actions and active states, not a page colour.

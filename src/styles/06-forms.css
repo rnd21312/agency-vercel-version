@@ -1,0 +1,60 @@
+/* Inputs, textareas, selects and the search pill.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* Form fields on the public site.
+
+   bunqlabs.com-design.md specifies boxed 16px-radius inputs with a 1px border, not the
+   underline style the shared components ship. Overriding here rather than in
+   `components/ui/input.tsx` keeps the dashboard - which sits outside
+   `.pin-theme` and keeps the editorial underline - completely untouched.
+
+   The focused state is the system's double ring: a 2px ink border with a 4px
+   outer outline, which stays visible against every surface.
+
+   `type="search"` is excluded throughout: every search field in the app sits
+   inside a shell that already draws the border, radius, background and icon
+   (the header pill and the Explore box). Giving the inner input a second set
+   of those produced a visible box-within-a-box seam. */
+.pin-theme input:not([type="checkbox"]):not([type="radio"]):not([type="search"]),
+.pin-theme textarea,
+.pin-theme select {
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pin, 16px);
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+.pin-theme textarea {
+  min-height: 8rem;
+}
+
+.pin-theme input:not([type="checkbox"]):not([type="radio"]):not([type="search"]):focus,
+.pin-theme textarea:focus,
+.pin-theme select:focus {
+  outline: 4px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 0;
+  border-color: var(--ink);
+}
+
+/* The header search is the one field that IS its own shell, so it carries the
+   pill treatment itself. Opt-in by class rather than `form[role="search"]`,
+   which also caught Explore's boxed field and rendered a pill inside a box. */
+.pin-theme .pin-search-pill input[type="search"] {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  color: var(--ink);
+  padding-block: 11px;
+  padding-inline: 2.75rem;
+}
+
+.pin-theme .pin-search-pill input[type="search"]:focus {
+  outline: 4px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 0;
+  background: var(--canvas);
+  border-color: var(--ink);
+}
+

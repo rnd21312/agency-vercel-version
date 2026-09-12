@@ -65,7 +65,8 @@ npm run media:fetch  # refresh the openly-licensed seed media
 | `docs/ADMIN_GUIDE.md` | Roles, accounts, settings, moderation of leads |
 | `docs/EDITOR_GUIDE.md` | Day-to-day publishing for editors and authors |
 | `docs/ARCHITECTURE.md` | How the application is put together and why |
-| `DESIGN.md` | Visual language, tokens, motion |
+| `docs/MOTION.md` | Which animation library owns what, and the rules |
+| `src/styles/globals.css` | The stylesheet map: what each file holds, and why the order matters |
 | `CLAUDE.md` | Working rules for coding agents |
 | `tasks/plan.md`, `tasks/todo.md` | Delivery roadmap and status |
 

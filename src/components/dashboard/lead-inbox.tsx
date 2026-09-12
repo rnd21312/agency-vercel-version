@@ -13,7 +13,7 @@ import {
   assignLeadAction,
   exportLeadsAction,
   setLeadStatusAction,
-} from "@/lib/actions/admin";
+} from "@/actions/admin.action";
 
 /**
  * Lead inbox.

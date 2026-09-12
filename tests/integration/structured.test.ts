@@ -6,7 +6,7 @@ import {
   listCollection,
   reorderCollection,
   saveCollectionItem,
-} from "@/lib/repos/admin/structured";
+} from "@/services/admin/structured.service";
 import { db } from "@/db";
 import { services } from "@/db/schema";
 

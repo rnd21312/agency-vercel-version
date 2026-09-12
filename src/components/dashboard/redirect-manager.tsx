@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ActionButton, DataTable, Th } from "@/components/dashboard/ui";
-import { deleteRedirectAction, saveRedirectAction } from "@/lib/actions/admin";
+import { deleteRedirectAction, saveRedirectAction } from "@/actions/admin.action";
 
 /**
  * Redirect table with an inline "add" row.

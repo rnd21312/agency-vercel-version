@@ -1,0 +1,39 @@
+/* Section snapping and its opt-outs.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* ------------------------------------------------------- section snapping
+
+  Opt-in per page via `.snap-sections` on a wrapper, because it is wrong for
+  ordinary reading pages - the blog and the project viewer need free scroll.
+
+  `proximity`, not `mandatory`. Mandatory snapping hijacks every scroll
+  gesture, which traps a keyboard user mid-section and fights any section
+  taller than the viewport. Proximity settles on a section when the reader
+  stops near one and otherwise leaves the scroll alone.
+*/
+.snap-sections {
+  scroll-snap-type: y proximity;
+}
+
+.snap-sections > section {
+  scroll-snap-align: start;
+  /* Without this a section can be snapped past in one flick. */
+  scroll-snap-stop: normal;
+}
+
+/*
+  A section that pins and scrubs cannot also be a snap target. Snapping keeps
+  pulling the reader back to the section start while the pin is holding the
+  scroll somewhere inside it, and the two produce a visible jump on every
+  gesture. Mark such a section with `data-no-snap`.
+*/
+.snap-sections > section[data-no-snap] {
+  scroll-snap-align: none;
+}
+
+/* Reduced motion means no scroll hijacking of any kind. */
+@media (prefers-reduced-motion: reduce) {
+  .snap-sections {
+    scroll-snap-type: none;
+  }
+}

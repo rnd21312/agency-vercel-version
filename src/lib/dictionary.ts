@@ -45,12 +45,6 @@ const en = {
     mobilePrimary: "Main sections",
     skipToContent: "Skip to content",
   },
-  theme: {
-    label: "Theme",
-    light: "Light",
-    dark: "Dark",
-    system: "System",
-  },
   locale: {
     label: "Language",
     en: "English",
@@ -137,6 +131,8 @@ const en = {
   },
   home: {
     eyebrow: "Independent creative studio",
+    /** Shown while the hero's 3D models download. */
+    loading: "Entering orbit",
     selected: "Selected work",
     allWork: "View all work",
     capabilities: "What we move",
@@ -148,6 +144,58 @@ const en = {
     testimonials: "In their words",
     noProjects: "No published work yet.",
     noPosts: "No published articles yet.",
+    servicesEyebrow: "What we do",
+    servicesLead: "Four disciplines, one table.",
+    workEyebrow: "Selected work",
+    workLead: "Proof, not promises.",
+    /* --- the three reading sections, between the work and the close --- */
+    positionEyebrow: "Positioning",
+    positionTitle: "The same company, said better.",
+    positionBody:
+      "Most of what a rebrand changes was already true. The work is finding the sentence the company has been circling, and then making every surface agree with it.",
+    positionCards: [
+      {
+        title: "A position, not a slogan",
+        body: "A sentence that rules things out. If your closest competitor could put their name on it, it is decoration.",
+      },
+      {
+        title: "One voice, two languages",
+        body: "Arabic written as Arabic, not translated English. The same argument, made twice, natively.",
+      },
+      {
+        title: "Proof on every surface",
+        body: "A deck nobody opens is not a brand. The system has to survive a form field and a receipt.",
+      },
+    ],
+    processEyebrow: "How we work",
+    processTitle: "Four moves, in order.",
+    processBody:
+      "No discovery theatre and no reveal. You see the thinking while it is still changeable, which is the only time an opinion is worth anything.",
+    processSource: "One brief",
+    processSteps: [
+      "Listen, then argue",
+      "Write it before drawing it",
+      "Design the system, not the poster",
+      "Hand over the keys",
+    ],
+    principlesEyebrow: "What we hold to",
+    principlesTitle: "Opinions, held loosely.",
+    principlesBody:
+      "These are the arguments we keep having, distilled. Nothing here is a rule we would not break for a good reason.",
+    principlesWatching: "A pair of eyes following the pointer",
+    principles: [
+      "Clarity over cleverness",
+      "Arabic first, not translated",
+      "Motion with a reason",
+      "Fewer, better pages",
+      "Accessible by default",
+      "Slow decisions, fast delivery",
+      "No invented numbers",
+      "Ship, then refine",
+    ],
+    ctaEyebrow: "Next",
+    ctaTitle: "Somewhere worth going.",
+    ctaBody: "Tell us where you are trying to get to. We will tell you honestly whether we are the right studio to take you there.",
   },
   footer: {
     cta: "Have a meaningful problem?",
@@ -156,6 +204,8 @@ const en = {
     exploreHeading: "Explore",
     social: "Social",
     talkHeading: "Talk",
+    credits: "3D models",
+    creditBy: "by",
   },
   services: {
     eyebrow: "Capabilities",
@@ -176,6 +226,17 @@ const en = {
     team: "Core team",
     empty: "Team members are not published yet.",
   },
+  contact: {
+    eyebrow: "Connect / New business",
+    title: "What can we move together?",
+    description:
+      "Tell us about the challenge and the ambition. We’ll return with a clear next step within two working days.",
+    emailLabel: "Email",
+    studiosLabel: "Studios",
+    studios: "Dubai · Riyadh · Remote",
+    availabilityLabel: "Availability",
+    availability: "2 project slots next quarter",
+  },
   common: {
     loading: "Loading",
     error: "Something went wrong.",
@@ -186,7 +247,6 @@ const en = {
     submit: "Submit",
     required: "Required",
     offline: "You appear to be offline.",
-    backToTop: "Back to top",
     scrollDown: "Scroll to content",
   },
 };
@@ -209,12 +269,6 @@ const ar: Dictionary = {
     primary: "التنقل الرئيسي",
     mobilePrimary: "الأقسام الرئيسية",
     skipToContent: "تخطَّ إلى المحتوى",
-  },
-  theme: {
-    label: "المظهر",
-    light: "فاتح",
-    dark: "داكن",
-    system: "النظام",
   },
   locale: {
     label: "اللغة",
@@ -310,6 +364,7 @@ const ar: Dictionary = {
   },
   home: {
     eyebrow: "استوديو إبداعي مستقل",
+    loading: "الدخول إلى المدار",
     selected: "أعمال مختارة",
     allWork: "كل الأعمال",
     capabilities: "ما الذي نحرّكه",
@@ -321,6 +376,56 @@ const ar: Dictionary = {
     testimonials: "بكلماتهم",
     noProjects: "لا توجد أعمال منشورة بعد.",
     noPosts: "لا توجد مقالات منشورة بعد.",
+    servicesEyebrow: "ما نقوم به",
+    servicesLead: "أربعة تخصصات، طاولة واحدة.",
+    workEyebrow: "أعمال مختارة",
+    workLead: "دليل، لا وعود.",
+    positionEyebrow: "الموقع",
+    positionTitle: "الشركة نفسها، بصياغة أفضل.",
+    positionBody:
+      "أغلب ما تغيّره إعادة بناء العلامة كان صحيحاً من قبل. العمل هو العثور على الجملة التي ظلّت الشركة تدور حولها، ثم جعل كل سطح يوافقها.",
+    positionCards: [
+      {
+        title: "موقع، لا شعار",
+        body: "جملة تستبعد أشياء. إن استطاع أقرب منافس أن يضع اسمه عليها، فهي زينة.",
+      },
+      {
+        title: "صوت واحد بلغتين",
+        body: "عربية مكتوبة كعربية، لا إنجليزية مترجمة. الحجة نفسها، تُقال مرتين، وكل مرة بأصلها.",
+      },
+      {
+        title: "الدليل على كل سطح",
+        body: "عرض لا يفتحه أحد ليس علامة. على النظام أن يصمد في حقل نموذج وفي إيصال.",
+      },
+    ],
+    processEyebrow: "كيف نعمل",
+    processTitle: "أربع خطوات، بالترتيب.",
+    processBody:
+      "لا استعراض اكتشاف ولا لحظة كشف. ترى التفكير وهو ما يزال قابلاً للتغيير، وهي اللحظة الوحيدة التي يساوي فيها الرأي شيئاً.",
+    processSource: "موجز واحد",
+    processSteps: [
+      "نستمع، ثم نجادل",
+      "نكتبها قبل أن نرسمها",
+      "نصمّم النظام لا الملصق",
+      "نسلّم المفاتيح",
+    ],
+    principlesEyebrow: "ما نتمسّك به",
+    principlesTitle: "آراء نحملها بلا تشبّث.",
+    principlesBody: "هذه خلاصة النقاشات التي تتكرر بيننا. لا قاعدة هنا لا نكسرها لسبب وجيه.",
+    principlesWatching: "عينان تتبعان المؤشر",
+    principles: [
+      "الوضوح قبل الذكاء",
+      "العربية أولاً، لا مترجمة",
+      "حركة لها سبب",
+      "صفحات أقل وأفضل",
+      "الوصولية افتراضاً",
+      "قرارات متأنية وتسليم سريع",
+      "لا أرقام مخترعة",
+      "أطلق، ثم حسّن",
+    ],
+    ctaEyebrow: "الخطوة التالية",
+    ctaTitle: "وجهة تستحق الرحلة.",
+    ctaBody: "أخبرنا إلى أين تريد الوصول، وسنقول لك بصراحة ما إذا كنا الاستوديو المناسب لإيصالك إلى هناك.",
   },
   footer: {
     cta: "لديك تحدٍّ يستحق الاهتمام؟",
@@ -329,6 +434,8 @@ const ar: Dictionary = {
     exploreHeading: "استكشف",
     social: "تابعنا",
     talkHeading: "تحدّث إلينا",
+    credits: "النماذج ثلاثية الأبعاد",
+    creditBy: "بواسطة",
   },
   services: {
     eyebrow: "قدراتنا",
@@ -349,6 +456,17 @@ const ar: Dictionary = {
     team: "الفريق الأساسي",
     empty: "لم يُنشر أعضاء الفريق بعد.",
   },
+  contact: {
+    eyebrow: "تواصل / أعمال جديدة",
+    title: "ما الذي يمكننا تحريكه معاً؟",
+    description:
+      "أخبرنا عن التحدّي والطموح. سنعود إليك بخطوة تالية واضحة خلال يومي عمل.",
+    emailLabel: "البريد الإلكتروني",
+    studiosLabel: "استوديوهاتنا",
+    studios: "دبي · الرياض · عن بُعد",
+    availabilityLabel: "التوافر",
+    availability: "مشروعان للربع القادم",
+  },
   common: {
     loading: "جارٍ التحميل",
     error: "حدث خطأ.",
@@ -359,7 +477,6 @@ const ar: Dictionary = {
     submit: "إرسال",
     required: "مطلوب",
     offline: "يبدو أنك غير متصل بالإنترنت.",
-    backToTop: "العودة إلى الأعلى",
     scrollDown: "التمرير إلى المحتوى",
   },
 };

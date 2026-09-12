@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play } from "lu
 import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/dictionary";
 import { direction, type Locale } from "@/lib/i18n";
-import type { ProjectMediaItem } from "@/lib/repos/project-detail";
+import type { ProjectMediaItem } from "@/services/project.service";
 
 /**
  * Project media carousel.

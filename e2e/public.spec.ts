@@ -31,7 +31,14 @@ test.describe("public pages", () => {
     });
   }
 
-  test("has no serious accessibility violations on the homepage", async ({ page }) => {
+  test("has no serious accessibility violations on the homepage", async ({ browser }) => {
+    // Audited with reduced motion on, which is the settled state of the page.
+    // Run against the animated build, axe samples whatever opacity the entrance
+    // tweens happen to be at and reports contrast failures for text that is
+    // mid-fade - a real number about a state no one reads. Reduced motion is
+    // also exactly what a visitor who needs this audit is most likely using.
+    const context = await browser.newContext({ reducedMotion: "reduce" });
+    const page = await context.newPage();
     await page.goto("/en");
     const results = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -45,10 +52,14 @@ test.describe("public pages", () => {
       v.nodes.map((node) => `${v.id} :: ${node.target.join(" ")} :: ${node.failureSummary ?? ""}`),
     );
     expect(detail).toEqual([]);
+    await context.close();
   });
 
   test("animated headings end up visible, not stuck mid-animation", async ({ page }) => {
-    await page.goto("/en");
+    // The studio page, not the home page: the home hero's headline is plain
+    // type that rises from behind the range as one block, and the word-level
+    // entrance this asserts now only runs where `KineticText` is used.
+    await page.goto("/en/studio");
     // A word-entrance animation that fails to complete leaves words translated
     // out of their clip box, which reads as a heading with its first words
     // missing. This asserts the end state, not the animation.
@@ -64,8 +75,12 @@ test.describe("public pages", () => {
     expect(stuck, "words left mid-animation").toBe(0);
 
     // The visible words must still read as the full sentence, with spacing.
+    // Found through a word rather than through a heading level: `KineticText`
+    // renders whichever tag it is given, and a selector tied to one of them
+    // passes by finding nothing the day the markup moves.
     const visible = await page.evaluate(() => {
-      const holder = document.querySelector("h1 [aria-hidden]") as HTMLElement | null;
+      const word = document.querySelector("[data-word]");
+      const holder = word?.closest("[aria-hidden]") as HTMLElement | null;
       return holder?.innerText.replace(/\s+/g, " ").trim() ?? "";
     });
     expect(visible.split(" ").length).toBeGreaterThan(1);
@@ -84,11 +99,13 @@ test.describe("public pages", () => {
     expect(presentation.font).toMatch(/Readex.Pro/i);
 
     if (testInfo.project.name === "desktop") {
-      const copy = await page.locator(".directional-feature-copy").first().boundingBox();
-      const media = await page.locator(".directional-feature-media").first().boundingBox();
-      expect(copy).not.toBeNull();
-      expect(media).not.toBeNull();
-      expect(copy!.x).toBeGreaterThan(media!.x);
+      // The craft scene is the widest RTL-sensitive block below the hero. It
+      // currently renders no media column - the home page passes no `media` -
+      // so the assertion is on the copy column's own direction rather than on
+      // the order of two columns, one of which does not exist.
+      const copy = page.locator(".directional-feature-copy").first();
+      await expect(copy).toBeVisible();
+      expect(await copy.evaluate((node) => getComputedStyle(node).textAlign)).toBe("right");
     }
   });
 

@@ -1,0 +1,112 @@
+/* .pin-theme: the public site palette and its RTL direction rules.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* ---------------------------------------------------- public site theme
+
+  Bunq Labs Dark, adapted for Nawa (see bunqlabs.com-design.md): a stark
+  near-black canvas where a single bright white mark does the visual work,
+  hairline borders instead of shadows, pill buttons and 8px cards.
+
+  It is a class rather than `:root` because the dashboard is deliberately
+  excluded - the CMS keeps its own dark-blue and purple system. Every token
+  below redefines an existing semantic name, so components inside need no
+  theme-specific classes.
+
+  The system is dark-only by design, which is why there is no `.dark`
+  counterpart to this block and no theme toggle anywhere in the app.
+
+  Typography follows the source's own substitution note: Larken is licensed,
+  so Fraunces supplies the editorial display voice, with JetBrains Mono for
+  labels and Space Grotesk carrying body copy.
+*/
+.pin-theme {
+  color-scheme: dark;
+
+  --canvas: #000000;
+  --surface: #000000;
+  --surface-2: #0a0a0a;
+  --brand: #000000;
+  --ink: #ffffff;
+  --muted: #e6e6e6;
+  --accent: #5c5cff;
+  --accent-soft: #14142e;
+  --accent-hover: #7a7aff;
+  --accent-text: #7a7aff;
+  --line: #ffffff40;
+  --success: #4cc79b;
+  --warning: #e0a44a;
+  --danger: #ef4444;
+  --on-accent: #ffffff;
+  --on-brand: #ffffff;
+
+  /* Shape vocabulary per bunqlabs.com-design.md: 8px for cards, pill (999px)
+     for buttons and circular elements. Nothing in between. */
+  --radius-pin: 8px;
+  --radius-pin-lg: 8px;
+
+  /* The tightest gutter in the system - imagery effectively touches. */
+  --pin-gutter: 8px;
+
+  background: var(--canvas);
+  color: var(--ink);
+  text-align: start;
+}
+
+/* Use a physical right alignment in Arabic. This avoids inherited `start`
+   values being overridden by utility classes on nested content. */
+html[dir="rtl"] .pin-theme,
+html[dir="rtl"] .pin-theme :where(
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  li,
+  dt,
+  dd,
+  blockquote,
+  figcaption,
+  label,
+  a,
+  button,
+  input,
+  textarea,
+  select
+) {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Public hero copy follows reading direction. Arabic copy starts at the right
+   edge instead of retaining the centred Latin composition. */
+html[dir="rtl"] .pin-theme .directional-hero {
+  text-align: right;
+}
+
+html[dir="rtl"] .pin-theme .directional-hero-copy {
+  margin-inline-start: 0;
+  margin-inline-end: auto;
+}
+
+html[dir="rtl"] .pin-theme .directional-hero-actions {
+  justify-content: flex-start;
+}
+
+html[dir="rtl"] .pin-theme .rtl-mirror {
+  transform: scaleX(-1);
+}
+
+/* A feature always reads copy first in Arabic: text on the right, visual on
+   the left. English keeps the alternating editorial layout. */
+@media (min-width: 768px) {
+  html[dir="rtl"] .pin-theme .directional-feature-copy {
+    order: 1;
+  }
+
+  html[dir="rtl"] .pin-theme .directional-feature-media {
+    order: 2;
+  }
+}
+

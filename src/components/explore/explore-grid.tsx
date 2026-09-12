@@ -1,13 +1,13 @@
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/i18n";
-import type { ExploreTile as Tile } from "@/lib/repos/explore";
-import { ExploreTile, ExploreTileSkeleton } from "./explore-tile";
+import type { ExploreTile as Tile } from "@/services/explore.service";
+import { ExploreTile, ExploreTileSkeleton } from "@/components/cards/explore-tile";
 import { StaggerReveal } from "@/components/motion/stagger-reveal";
 
 /**
  * The Explore masonry grid.
  *
- * A CSS column layout, per DESIGN.md: each tile keeps its natural aspect ratio
+ * A CSS column layout, per bunqlabs.com-design.md: each tile keeps its natural aspect ratio
  * and columns simply fill, so there is no fixed row height to fight and no
  * measurement pass. `break-inside: avoid` (in the `.pin-grid` rule) is what
  * stops a card being sliced across a column boundary.

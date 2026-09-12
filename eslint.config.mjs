@@ -5,6 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // `public/` is served verbatim and holds binary and third-party assets.
+  globalIgnores([".next/**", "out/**", "build/**", "public/**", "next-env.d.ts"]),
 ]);
 

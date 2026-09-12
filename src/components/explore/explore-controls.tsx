@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
-import type { ExploreSort } from "@/lib/repos/explore";
+import type { ExploreSort } from "@/services/explore.service";
 
 /**
  * Sort control and active filter chips.

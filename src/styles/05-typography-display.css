@@ -1,0 +1,25 @@
+/* .pin-display and .pin-heading, the two largest type tiers.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* Display tier from bunqlabs.com-design.md: 70px with -1.2px tracking, scaled down the
+   breakpoint stack. Arabic resets the negative tracking - it damages joins. */
+.pin-display {
+  font-size: clamp(2.25rem, 6vw, 4.375rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+}
+
+.pin-heading {
+  font-size: clamp(1.5rem, 3vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+html[dir="rtl"] .pin-display,
+html[dir="rtl"] .pin-heading {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+

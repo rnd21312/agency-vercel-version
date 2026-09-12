@@ -1,0 +1,297 @@
+/* Hover lifts, zooms, the glass button and the keyframes.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* --------------------------------------------------------------- motion
+
+  Every effect below is transform or opacity only, so it composites and does no
+  layout work per frame. All of it is disabled by the reduced-motion block
+  further down, which is why none of it carries meaning on its own.
+*/
+
+/* Card lift. The system has no shadows, so depth comes from scale and a
+   slight lift rather than an elevation change. */
+.pin-theme .pin-lift {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    background-color 220ms ease;
+  will-change: transform;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pin-theme .pin-lift:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.pin-theme .pin-lift:active {
+  transform: translateY(-1px) scale(0.995);
+}
+
+/* Buttons press rather than change colour abruptly. */
+.pin-theme .pin-button {
+  transition:
+    background-color 150ms ease,
+    transform 150ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.pin-theme .pin-button:active {
+  transform: scale(0.97);
+}
+
+/* Media inside a card scales within its frame; the frame itself never moves,
+   so a hovered tile cannot push the masonry around. */
+.pin-theme .pin-zoom {
+  overflow: hidden;
+}
+
+.pin-theme .pin-zoom img,
+.pin-theme .pin-zoom video {
+  transition: transform 500ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pin-theme .pin-zoom:hover img,
+  .pin-theme .pin-zoom:hover video {
+    transform: scale(1.04);
+  }
+}
+
+/* ------------------------------------------- public-site component shapes end */
+
+/* ------------------------------------------------------------- hero stage
+
+  The opening scene. The section is five viewports tall and its only child is
+  `position: sticky`, so the scene holds the frame while the page scrolls past
+  it. Sticky rather than a pinned ScrollTrigger: pinning a WebGL stage produced
+  compositor artifacts in Chromium, and reversing a pin left the scene wrecked
+  on the way back up. See `cinematic-hero-canvas.tsx`.
+*/
+.pin-theme .hero-stage-viewport {
+  background: var(--canvas);
+}
+
+/* The night sky behind the WebGL layer: a galactic band across the lower
+   frame and a cooler wash above it, over the near-black canvas. It is a CSS
+   backdrop rather than more geometry, so the composition still reads before
+   and without WebGL (slow connections, reduced motion, WebGL unavailable).
+   Its opacity is driven by scroll - the galaxy drains to black before the
+   dive. */
+.pin-theme .hero-sky {
+  background:
+    radial-gradient(
+      ellipse 90% 42% at 50% 76%,
+      color-mix(in srgb, var(--accent) 26%, transparent),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 60% 46% at 22% 28%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 72%
+    ),
+    var(--canvas);
+}
+
+/* The headline rising from behind the summit.
+
+   Armed by script once the stage mounts and run once the models are on screen,
+   so a headline never finishes rising before the range it is supposed to rise
+   from behind has appeared. Without the attribute - no JavaScript, or reduced
+   motion - neither rule matches and the copy simply sits where it belongs. */
+.pin-theme [data-hero-intro="armed"] {
+  opacity: 0;
+}
+
+.pin-theme [data-hero-intro="run"] {
+  animation: hero-copy-rise 2.6s cubic-bezier(0.16, 1, 0.3, 1) 0.5s both;
+}
+
+@keyframes hero-copy-rise {
+  from {
+    opacity: 0;
+    /* Below the summit line, so the first frames are genuinely behind rock. */
+    transform: translateY(38vh);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin-theme [data-hero-intro] {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Model loader. Covers the stage until both models resolve, then fades - the
+   node is removed once it is invisible, so it never eats a pointer event. */
+.pin-theme .hero-loader {
+  transition: opacity 600ms ease;
+}
+
+.pin-theme .hero-loader[data-done] {
+  opacity: 0;
+}
+
+/* Glass surface.
+
+   Translucency plus a backdrop blur, over the page rather than over an opaque
+   fill. `background-color` still carries enough opacity to keep text legible
+   where `backdrop-filter` is unsupported (older Firefox), so the button never
+   becomes unreadable - it simply loses the blur. */
+@layer components {
+  .pin-glass {
+    /* 92%, not 62%. The blur below is what was supposed to stop page content
+       reading through the header, but `backdrop-filter` is unsupported in some
+       browsers and silently dropped in others, and at 62% the result was a nav
+       bar you could read a headline and a button through. The fill has to be
+       legible on its own; the blur is the enhancement, not the mechanism. */
+    background: color-mix(in srgb, var(--canvas) 92%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    color: var(--ink);
+  }
+}
+
+.pin-glass:hover {
+  background: color-mix(in srgb, var(--canvas) 97%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+
+/* Kinetic heading words. `both` fill keeps the pre-start state only during the
+   delay and holds the natural end state afterwards, so an interrupted or
+   never-started animation still leaves the text readable. */
+@keyframes kinetic-rise {
+  from {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+[data-kinetic="run"] [data-word] {
+  animation: kinetic-rise 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-delay: var(--kinetic-delay, 0ms);
+}
+
+/* The scroll cue dot falls and repeats. Transform only. */
+@keyframes scroll-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+
+.scroll-cue-dot {
+  animation: scroll-cue 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Flow paths. One dash running the length of a curve - the whole animation is
+   a single stroke property, so it never touches layout or paint of anything
+   else. Paused under reduced motion; the diagram still reads as a diagram. */
+.flow-shimmer {
+  animation-name: flow-shimmer;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes flow-shimmer {
+  from {
+    stroke-dashoffset: 700;
+  }
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-shimmer {
+    animation: none;
+  }
+}
+
+/* Menu sheet.
+
+   The sheet rises, the backdrop fades, and the rows arrive one after another a
+   beat behind it. Driven by Radix's `data-state`, so open and close both play
+   and neither needs a timer in JavaScript. */
+.menu-sheet-overlay[data-state="open"] {
+  animation: menu-fade 260ms ease forwards;
+}
+
+.menu-sheet-overlay[data-state="closed"] {
+  animation: menu-fade 200ms ease reverse forwards;
+}
+
+.menu-sheet[data-state="open"] {
+  animation: menu-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.menu-sheet[data-state="closed"] {
+  animation: menu-rise 260ms cubic-bezier(0.4, 0, 1, 1) reverse forwards;
+}
+
+.menu-sheet[data-state="open"] [data-sheet-row] {
+  animation: menu-row 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* The stagger. Six rows is few enough to write out, and doing it here keeps the
+   markup free of per-row inline styles. */
+.menu-sheet [data-sheet-row]:nth-child(1) { animation-delay: 90ms; }
+.menu-sheet [data-sheet-row]:nth-child(2) { animation-delay: 140ms; }
+.menu-sheet [data-sheet-row]:nth-child(3) { animation-delay: 190ms; }
+.menu-sheet [data-sheet-row]:nth-child(4) { animation-delay: 240ms; }
+.menu-sheet [data-sheet-row]:nth-child(5) { animation-delay: 290ms; }
+.menu-sheet [data-sheet-row]:nth-child(6) { animation-delay: 340ms; }
+
+@keyframes menu-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes menu-rise {
+  from {
+    transform: translateY(101%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-row {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sheet,
+  .menu-sheet-overlay,
+  .menu-sheet [data-sheet-row] {
+    animation: none;
+  }
+}
+

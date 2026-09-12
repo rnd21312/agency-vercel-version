@@ -7,8 +7,8 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/dashboard/ui";
-import { changeProjectStatusAction } from "@/lib/actions/projects";
-import { changePostStatusAction } from "@/lib/actions/posts";
+import { changeProjectStatusAction } from "@/actions/projects.action";
+import { changePostStatusAction } from "@/actions/posts.action";
 
 /**
  * Publishing controls.

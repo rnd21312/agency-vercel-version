@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 
 import { getDictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
-import type { ExploreTile as Tile } from "@/lib/repos/explore";
+import type { ExploreTile as Tile } from "@/services/explore.service";
 import { ExploreGrid } from "./explore-grid";
 import { Button } from "@/components/ui/button";
 

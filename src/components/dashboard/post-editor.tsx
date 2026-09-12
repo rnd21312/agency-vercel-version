@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { RichTextEditor, type MediaOption } from "@/components/dashboard/rich-text-editor";
 import { SeoPanel, type SeoValue } from "@/components/dashboard/seo-panel";
 import { PublishPanel } from "@/components/dashboard/publish-panel";
-import { savePostAction } from "@/lib/actions/posts";
+import { savePostAction } from "@/actions/posts.action";
 import { slugify } from "@/lib/slug";
 
 /**

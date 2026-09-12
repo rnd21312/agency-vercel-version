@@ -17,6 +17,21 @@ export type CarouselPerson = {
 };
 
 /**
+ * First letters of the first two words. Works for Arabic names as well as
+ * Latin ones, because it slices words rather than assuming an alphabet.
+ */
+function initials(name: string): string {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => [...part][0] ?? "")
+      .join("") || "—"
+  );
+}
+
+/**
  * Team carousel.
  *
  * A scroll-snap rail rather than a JavaScript-driven slider: native scrolling
@@ -90,7 +105,20 @@ export function PillCarousel({
                     sizes="18rem"
                     className="object-cover"
                   />
-                ) : null}
+                ) : (
+                  /* No portrait: a typographic monogram, not a stock face.
+                     Recycling two library photographs across the whole team
+                     read as four people who do not exist - a credibility
+                     problem before it is a design one. This says "no photo
+                     yet" honestly and still composes. */
+                  <span
+                    aria-hidden
+                    className="absolute inset-0 grid place-items-center bg-surface-2 text-[3.5rem] font-light tracking-tight text-muted/45"
+                    style={{ fontFamily: "var(--font-serif), serif" }}
+                  >
+                    {initials(person.name)}
+                  </span>
+                )}
               </div>
               <div className="p-4">
                 <h3 className="text-lg font-bold leading-tight">{person.name}</h3>

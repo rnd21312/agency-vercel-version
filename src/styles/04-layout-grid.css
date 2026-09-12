@@ -1,0 +1,34 @@
+/* The masonry column grid.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* Masonry: a column layout, so each tile keeps its natural aspect ratio and
+   the grid has no fixed row height to fight. `break-inside` is what stops a
+   card being sliced across a column boundary. */
+.pin-grid {
+  column-gap: var(--pin-gutter, 8px);
+  columns: 2;
+}
+
+.pin-grid > * {
+  break-inside: avoid;
+  margin-bottom: var(--pin-gutter, 8px);
+}
+
+@media (min-width: 768px) {
+  .pin-grid {
+    columns: 3;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pin-grid {
+    columns: 4;
+  }
+}
+
+@media (min-width: 1920px) {
+  .pin-grid {
+    columns: 5;
+  }
+}
+

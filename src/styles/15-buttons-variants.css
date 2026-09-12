@@ -1,0 +1,41 @@
+/* Primary and secondary button variants.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* Primary and secondary buttons: 16px radius, never sharp, never pill except
+   for chips and circular controls. */
+@layer components {
+  /* In the components layer so a `hidden` utility still wins: without it the
+     `display` here beat Tailwind and the desktop-only header action appeared
+     on mobile. */
+  .pin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding-inline: 1.25rem;
+    border-radius: var(--radius-pin, 16px);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    transition: background-color 150ms ease;
+  }
+}
+
+.pin-button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.pin-button-primary:hover {
+  background: var(--accent-hover);
+}
+
+.pin-button-secondary {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.pin-button-secondary:hover {
+  background: var(--accent-soft);
+}

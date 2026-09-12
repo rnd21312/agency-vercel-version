@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { BlockEditor, type Block } from "@/components/dashboard/block-editor";
 import { SeoPanel, type SeoValue } from "@/components/dashboard/seo-panel";
 import { PublishPanel } from "@/components/dashboard/publish-panel";
-import { saveProjectAction } from "@/lib/actions/projects";
+import { saveProjectAction } from "@/actions/projects.action";
 import { slugify } from "@/lib/slug";
 
 /**

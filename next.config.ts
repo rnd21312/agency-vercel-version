@@ -1,4 +1,25 @@
+import { networkInterfaces } from "node:os";
+
 import type { NextConfig } from "next";
+
+/**
+ * Every LAN address this machine currently answers on.
+ *
+ * Next blocks cross-origin requests to dev-only assets, and "cross-origin"
+ * includes reaching the dev server by its LAN IP instead of `localhost`. The
+ * symptom is not an error page: the HTML renders, then the client chunks and
+ * the HMR socket are refused, so nothing hydrates - which looks like "the
+ * dashboard does not load" when you open it from a phone.
+ *
+ * Detected rather than hard-coded, because a DHCP lease changes and a stale
+ * literal in this file would silently stop working.
+ */
+function localNetworkOrigins(): string[] {
+  return Object.values(networkInterfaces())
+    .flat()
+    .filter((net) => net && net.family === "IPv4" && !net.internal)
+    .map((net) => net!.address);
+}
 
 /**
  * Content Security Policy.
@@ -21,7 +42,20 @@ function contentSecurityPolicy(isDev: boolean): string {
     "media-src": ["'self'", "data:", "blob:", "https:"],
     "font-src": ["'self'", "data:"],
     // Plausible is the only third party the app talks to, and only when set up.
-    "connect-src": ["'self'", "https://plausible.io", ...(isDev ? ["ws:"] : [])],
+    //
+    // `blob:` and `data:` are required by three.js: the USD loader unpacks the
+    // texture out of the .usdz into an object URL and reads it back with
+    // ImageBitmapLoader, which is a `fetch()` and therefore governed by
+    // connect-src, not img-src. Without them the range renders untextured
+    // white. Neither widens network egress - both can only address bytes the
+    // page already holds.
+    "connect-src": [
+      "'self'",
+      "blob:",
+      "data:",
+      "https://plausible.io",
+      ...(isDev ? ["ws:"] : []),
+    ],
     "frame-src": ["'none'"],
     "frame-ancestors": ["'none'"],
     "object-src": ["'none'"],
@@ -29,8 +63,14 @@ function contentSecurityPolicy(isDev: boolean): string {
     "form-action": ["'self'"],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
-    "upgrade-insecure-requests": [],
   };
+
+  // Production only, for the same reason HSTS is below. Browsers exempt
+  // `localhost` from this directive but NOT a LAN IP, so in development it
+  // rewrites every asset on http://192.168.x.x to https:// and the dev server
+  // — which speaks plain HTTP — fails them all, serving an unstyled page to
+  // anyone testing from a phone on the local network.
+  if (!isDev) directives["upgrade-insecure-requests"] = [];
 
   return Object.entries(directives)
     .map(([key, values]) => (values.length ? `${key} ${values.join(" ")}` : key))
@@ -38,6 +78,12 @@ function contentSecurityPolicy(isDev: boolean): string {
 }
 
 const nextConfig: NextConfig = {
+  /* The dev-only badge sits over the bottom bar on a phone, where it reads as a
+     stray control in the navigation. Nothing about it ships. */
+  devIndicators: false,
+  // Dev-only setting; it has no effect on a production build.
+  allowedDevOrigins: localNetworkOrigins(),
+
   /**
    * Native and WASM packages must not be bundled. PGlite in particular loads
    * its WASM build through Node's fs APIs and breaks when Turbopack rewrites
@@ -67,7 +113,9 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
           },
-          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // Also TLS-only: browsers ignore COOP on an untrustworthy origin and
+          // log an error for it, which is just noise in a LAN dev session.
+          ...(isDev ? [] : [{ key: "Cross-Origin-Opener-Policy", value: "same-origin" }]),
           // HSTS is only meaningful over TLS, and would lock a developer out of
           // http://localhost, so it is production-only.
           ...(isDev

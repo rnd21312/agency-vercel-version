@@ -89,8 +89,6 @@ const ALT: Record<string, { en: string; ar: string }> = {
   "post-bilingual": { en: "Arabic calligraphy on a manuscript page", ar: "خط عربي على صفحة مخطوطة" },
   "post-motion": { en: "Light trails from a long exposure at night", ar: "خطوط ضوئية من تعريض طويل ليلاً" },
   "post-strategy": { en: "Notebook, pen and paper on a desk", ar: "دفتر وقلم وأوراق على مكتب" },
-  "team-a": { en: "Portrait of a team member", ar: "صورة شخصية لعضو في الفريق" },
-  "team-b": { en: "Portrait of a team member", ar: "صورة شخصية لعضو في الفريق" },
 };
 
 function creditLine(entry: ManifestEntry) {
@@ -337,36 +335,41 @@ async function seedClients() {
 const TEAM = [
   {
     slug: "rana-khalil",
-    photo: "team-a",
     en: { name: "Rana Khalil", role: "Strategy Director", bio: "Leads research and positioning work across the studio." },
     ar: { name: "رنا خليل", role: "مديرة الاستراتيجية", bio: "تقود أعمال البحث والتموضع في الاستوديو." },
   },
   {
     slug: "omar-nasser",
-    photo: "team-b",
     en: { name: "Omar Nasser", role: "Creative Director", bio: "Sets the visual direction and guards the craft." },
     ar: { name: "عمر ناصر", role: "المدير الإبداعي", bio: "يضع الاتجاه البصري ويحرس جودة الصنعة." },
   },
   {
     slug: "leen-haddad",
-    photo: "team-b",
     en: { name: "Leen Haddad", role: "Design Lead", bio: "Builds identity systems that work in two directions." },
     ar: { name: "لين حداد", role: "قائدة التصميم", bio: "تبني أنظمة هوية تعمل في اتجاهين." },
   },
   {
     slug: "sami-farah",
-    photo: "team-a",
     en: { name: "Sami Farah", role: "Technology Lead", bio: "Responsible for performance, accessibility and delivery." },
     ar: { name: "سامي فرح", role: "قائد التقنية", bio: "مسؤول عن الأداء وإتاحة الوصول والتسليم." },
   },
 ];
 
-async function seedTeam(media: Map<string, string>) {
+async function seedTeam() {
   for (const [index, m] of TEAM.entries()) {
     const [row] = await db
       .insert(teamMembers)
-      .values({ slug: m.slug, sort: index, active: true, photoMediaId: media.get(m.photo) ?? null })
-      .onConflictDoUpdate({ target: teamMembers.slug, set: { sort: index, updatedAt: now } })
+      // No portrait: these are demo people. The UI renders a monogram rather
+      // than borrowing a stock face, so nobody invented is shown as staff.
+      .values({ slug: m.slug, sort: index, active: true, photoMediaId: null })
+      // `photoMediaId` has to be in the update set, not just the insert: the
+      // seed is meant to converge on the declared state, and leaving it out
+      // meant a re-run silently kept portraits that this file no longer
+      // assigns.
+      .onConflictDoUpdate({
+        target: teamMembers.slug,
+        set: { sort: index, photoMediaId: null, updatedAt: now },
+      })
       .returning();
 
     for (const locale of ["en", "ar"] as const) {
@@ -413,7 +416,7 @@ const TESTIMONIALS = [
   },
 ];
 
-async function seedTestimonials(clientMap: Map<string, string>, media: Map<string, string>) {
+async function seedTestimonials(clientMap: Map<string, string>) {
   // Testimonials have no natural slug, so a rerun replaces the seeded set
   // rather than appending duplicates.
   await db.delete(testimonials);
@@ -422,7 +425,7 @@ async function seedTestimonials(clientMap: Map<string, string>, media: Map<strin
       .insert(testimonials)
       .values({
         clientId: clientMap.get(t.client) ?? null,
-        portraitMediaId: media.get(index % 2 === 0 ? "team-a" : "team-b") ?? null,
+        portraitMediaId: null,
         sort: index,
         active: true,
       })
@@ -917,8 +920,8 @@ async function main() {
   const { cats, tagMap, hashtagMap } = await seedTaxonomy();
   const serviceMap = await seedServices(media);
   const clientMap = await seedClients();
-  await seedTeam(media);
-  await seedTestimonials(clientMap, media);
+  await seedTeam();
+  await seedTestimonials(clientMap);
   await seedFaqs();
   await seedNavigation();
   await seedSettings();

@@ -156,30 +156,6 @@
     "source": "https://commons.wikimedia.org/wiki/File:Hammer365_070_295_Pen_and_Print_(4425571355).jpg"
   },
   {
-    "key": "team-a",
-    "file": "team-a.jpg",
-    "kind": "image",
-    "mimeType": "image/jpeg",
-    "width": 1000,
-    "height": 1400,
-    "sizeBytes": 155022,
-    "credit": "Howard R. Hollem",
-    "licence": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:WomanFactory1940s.jpg"
-  },
-  {
-    "key": "team-b",
-    "file": "team-b.jpg",
-    "kind": "image",
-    "mimeType": "image/jpeg",
-    "width": 1000,
-    "height": 1400,
-    "sizeBytes": 155360,
-    "credit": "Antonello da Messina",
-    "licence": "Public domain",
-    "source": "https://commons.wikimedia.org/wiki/File:Antonello_da_Messina_-_Portrait_of_a_Man_-_National_Gallery_London.jpg"
-  },
-  {
     "key": "sahra-film",
     "file": "sahra-film.mp4",
     "kind": "video",

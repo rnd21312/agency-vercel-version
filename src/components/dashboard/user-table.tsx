@@ -9,7 +9,7 @@ import {
   revokeUserSessionsAction,
   setUserRoleAction,
   setUserStatusAction,
-} from "@/lib/actions/admin";
+} from "@/actions/admin.action";
 import { ROLE_LABELS } from "@/lib/auth/permissions";
 import type { Role } from "@/db/schema";
 

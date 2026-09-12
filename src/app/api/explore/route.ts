@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
 import { isLocale } from "@/lib/i18n";
-import { EXPLORE_PAGE_SIZE, listExploreProjects, parseSort } from "@/lib/repos/explore";
+import { EXPLORE_PAGE_SIZE, listExploreProjects, parseSort } from "@/services/explore.service";
 import { reportError } from "@/lib/logger";
 
 export const runtime = "nodejs";

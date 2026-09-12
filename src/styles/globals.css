@@ -1,0 +1,37 @@
+/*
+  Stylesheet entry point.
+
+  The whole system used to be one 884-line file. It is now split by what a rule
+  is for, so changing a button no longer means scrolling past the grid and the
+  type scale to find it.
+
+  **The numeric prefixes are the load order and it is load-bearing.** CSS breaks
+  ties between equally specific rules by whichever is read last, so reordering
+  these imports can change the rendered page without changing a single
+  declaration. The order below is exactly the order the rules had in the old
+  single file, which is why a few categories appear twice: `02-base` and
+  `10-base-elements`, `05`/`13`/`16` for type, `07`/`15` for buttons, `08`/`17`
+  for motion. Splitting those apart to group them by name would have moved rules
+  past each other. Add new files at the end unless a rule genuinely has to be
+  read earlier, and check the result rather than assuming.
+*/
+
+@import "tailwindcss";
+
+@import "./01-tokens.css";
+@import "./02-base.css";
+@import "./03-theme-public.css";
+@import "./04-layout-grid.css";
+@import "./05-typography-display.css";
+@import "./06-forms.css";
+@import "./07-buttons-shape.css";
+@import "./08-motion-interactions.css";
+@import "./09-chrome.css";
+@import "./10-base-elements.css";
+@import "./11-scroll-snap.css";
+@import "./12-layout-utilities.css";
+@import "./13-typography-public.css";
+@import "./14-cards.css";
+@import "./15-buttons-variants.css";
+@import "./16-typography-base.css";
+@import "./17-motion-reduced.css";

@@ -14,7 +14,7 @@ import {
   deleteCollectionItemAction,
   reorderCollectionAction,
   saveCollectionItemAction,
-} from "@/lib/actions/structured";
+} from "@/actions/structured.action";
 
 /**
  * Editor for the structured collections.

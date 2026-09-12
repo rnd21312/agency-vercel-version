@@ -8,7 +8,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { ActionResult } from "@/lib/actions/result";
+import type { ActionResult } from "@/actions/result";
 
 function SubmitButton() {
   const { pending } = useFormStatus();

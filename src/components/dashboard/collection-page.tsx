@@ -5,7 +5,7 @@ import {
   collectionOptions,
   listCollection,
   type CollectionKind,
-} from "@/lib/repos/admin/structured";
+} from "@/services/admin/structured.service";
 import { PageHeading } from "@/components/dashboard/ui";
 import { CollectionEditor } from "@/components/dashboard/collection-editor";
 

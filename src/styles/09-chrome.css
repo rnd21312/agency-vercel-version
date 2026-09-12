@@ -1,0 +1,67 @@
+/* Header, nav links and chips.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* The header condenses once the reader leaves the top of the page: the bar
+   tightens and gains a hairline, so it reads as chrome rather than content. */
+.pin-header {
+  transition:
+    height 220ms cubic-bezier(0.2, 0.7, 0.3, 1),
+    background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+/* Accent text is darkened to clear 4.5:1 on every surface in the system.
+   Scoped to text only - `bg-accent` keeps the exact brand red. */
+.pin-theme .text-accent {
+  color: var(--accent-text);
+}
+
+/* Primary-nav link. Plain CSS rather than utilities because the active state
+   inverts to the theme's canvas colour, and a generated `text-canvas` utility
+   does not pick up the scoped redefinition - which rendered the label black on
+   black. */
+@layer components {
+  .pin-nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 9999px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: background-color 150ms ease;
+  }
+}
+
+.pin-nav-link:hover {
+  background: var(--surface-2);
+}
+
+.pin-nav-link[aria-current="page"] {
+  background: var(--ink);
+  color: var(--canvas);
+}
+
+/* Pill chip. Active flips fully inverted, per the system. */
+@layer components {
+  .pin-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+}
+
+.pin-chip[aria-pressed="true"],
+.pin-chip[data-active="true"] {
+  background: var(--ink);
+  color: var(--canvas);
+}

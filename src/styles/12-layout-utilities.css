@@ -1,0 +1,77 @@
+/* Page shell, width limits, safe areas.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+/* ---------------------------------------------------------------- layout */
+
+.max-w-frame {
+  max-width: 100rem;
+}
+
+/*
+  The measure every section is composed to.
+
+  One number, 1400px, for every section on the site except the hero - the hero
+  is a full-bleed scene and is deliberately not boxed. Sections used to pick
+  their own limit (1280 here, 1600 there, 100rem on the archives), so a reader
+  scrolling the home page crossed three different column widths and the page
+  never settled.
+
+  It is responsive by construction rather than by breakpoint: below 1400 the
+  max-width stops applying and the fluid inline padding takes over, so there is
+  no width at which the content touches the edge and no breakpoint to maintain.
+*/
+.section-frame {
+  width: 100%;
+  max-width: 87.5rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+.page-shell {
+  padding-inline: clamp(1rem, 3vw, 3rem);
+}
+
+.section-space {
+  padding-block: clamp(3.5rem, 9vw, 8rem);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.border-line {
+  border-color: var(--line);
+}
+
+/* --------------------------------------------------------- safe areas */
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/*
+  Reserves room for the fixed mobile bottom bar so sticky controls and page
+  actions are never covered by it.
+*/
+.pb-bottom-nav {
+  padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .pb-bottom-nav {
+    padding-bottom: 0;
+  }
+}
+
+/* Minimum comfortable touch target on pointer-coarse devices. */
+@media (pointer: coarse) {
+  .tap-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+

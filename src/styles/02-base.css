@@ -1,0 +1,64 @@
+/* Document and body defaults.
+   Split out of the former single globals.css; see globals.css for load order. */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Arabic pages lead with Readex Pro. Latin fragments still fall back to Space
+   Grotesk rather than a system default. */
+html[dir="rtl"] body {
+  font-family: var(--font-arabic), var(--font-latin), system-ui, sans-serif;
+}
+
+html {
+  /*
+   * No `scroll-behavior: smooth` here.
+   *
+   * It applies to every scroll the browser performs, including the ones
+   * ScrollTrigger reads while scrubbing a pinned section - the page keeps
+   * easing towards a target the scrub has already moved past, which the reader
+   * sees as the page jumping. Every deliberate smooth scroll in this app asks
+   * for it explicitly (`scroll-cue.tsx`), so nothing is
+   * lost. A skip link should land instantly in any case.
+   */
+  background: var(--canvas);
+  /* Stop iOS inflating text in landscape, which breaks the type scale. */
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  /* Latin first; the Arabic face covers Arabic ranges via its own unicode-range. */
+  font-family: var(--font-latin), var(--font-arabic), system-ui, sans-serif;
+  text-rendering: optimizeLegibility;
+  /* Guards against a single long unbroken Arabic or URL string forcing
+     horizontal scroll on 320px screens. */
+  overflow-wrap: break-word;
+}
+
+/*
+  No scrollbar, anywhere.
+
+  The site is one continuous scroll story and a native scrollbar sits on top of
+  a full-bleed WebGL stage, so it is hidden rather than styled. Scrolling
+  itself is untouched: the wheel, touch, keyboard (arrows, space, Home/End) and
+  the scroll-into-view a skip link performs all still work, because only the
+  *rendering* of the thumb is removed. `overflow` is never changed here - that
+  is what would actually disable scrolling.
+
+  Both syntaxes are needed: `scrollbar-width` covers Firefox and the
+  pseudo-element covers WebKit and Blink.
+*/
+html {
+  scrollbar-width: none;
+  /* Legacy Edge/IE. */
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
