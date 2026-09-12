@@ -99,19 +99,64 @@ test.describe("public pages", () => {
     expect(presentation.font).toMatch(/Readex.Pro/i);
 
     if (testInfo.project.name === "desktop") {
-      // The craft scene is the widest RTL-sensitive block below the hero. It
-      // currently renders no media column - the home page passes no `media` -
-      // so the assertion is on the copy column's own direction rather than on
-      // the order of two columns, one of which does not exist.
-      const copy = page.locator(".directional-feature-copy").first();
-      await expect(copy).toBeVisible();
-      expect(await copy.evaluate((node) => getComputedStyle(node).textAlign)).toBe("right");
+      // Every scene heading below the hero, including the centred ones in
+      // English, starts from the right edge in Arabic.
+      const aligns = await page
+        .locator("h2")
+        .evaluateAll((headings) => headings.map((node) => getComputedStyle(node).textAlign));
+      expect(aligns.length).toBeGreaterThan(0);
+      for (const align of aligns) expect(align).toBe("right");
     }
   });
 
   test("English renders left to right", async ({ page }) => {
     await page.goto("/en");
     await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
+  });
+
+  test("the mobile menu opens as a glass pane and the header cross closes it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/ar/services");
+    const trigger = page.locator("[data-menu-trigger]");
+    await trigger.click();
+
+    const pane = page.getByRole("dialog");
+    await expect(pane).toBeVisible();
+    // Inside the public theme, not portalled onto the dashboard palette.
+    expect(await pane.evaluate((node) => Boolean(node.closest(".pin-theme")))).toBe(true);
+    // Focus and the highlight start on the page the reader is on.
+    await expect(pane.getByRole("link", { name: "الخدمات" })).toBeFocused();
+    await expect(pane.locator("ul > span[aria-hidden]")).toHaveCSS("opacity", "1");
+
+    // The trigger stays above the overlay while open, and tapping it closes.
+    const box = await trigger.boundingBox();
+    await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await expect(pane).toBeHidden();
+  });
+
+  test("the position cards keep their height in the phone's column", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/en");
+    const heights = await page
+      .locator("li:has(> button[aria-expanded])")
+      .evaluateAll((cards) => cards.map((card) => card.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(1);
+    // A zero flex-basis once collapsed every card to its 2px border.
+    for (const height of heights) expect(height).toBeGreaterThan(48);
+  });
+
+  test("the Arabic process diagram runs from the right", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/ar");
+    const svg = page.locator('svg[role="list"]');
+    const layout = await svg.evaluate((node) => {
+      const source = node.querySelector("circle")!.getBoundingClientRect();
+      const labels = Array.from(node.querySelectorAll("g text")).map((text) => text.getBoundingClientRect());
+      return { sourceLeft: source.left, labelRights: labels.map((label) => label.right) };
+    });
+    for (const right of layout.labelRights) expect(right).toBeLessThan(layout.sourceLeft);
   });
 
   test("does not scroll horizontally at any supported width", async ({ page }) => {

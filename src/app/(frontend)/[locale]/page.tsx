@@ -232,9 +232,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           title={t.home.principlesTitle}
           body={t.home.principlesBody}
         >
-          <div className="flex flex-col items-center gap-8">
+          <div className="flex flex-col items-center gap-8 rtl:items-start">
             <FollowEyes label={t.home.principlesWatching} />
-            <ul className="flex max-w-[52rem] flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <ul className="flex max-w-[52rem] flex-wrap items-center justify-center gap-2 sm:gap-3 rtl:justify-start">
               {t.home.principles.map((principle) => (
                 <li key={principle} className="pin-chip">
                   {principle}

@@ -14,6 +14,7 @@ import {
   easeOut,
   span,
 } from "./hero-phases";
+import { gradeToPalette, useSceneColors } from "./theme-colors";
 
 /**
  * The black hole.
@@ -49,6 +50,7 @@ export function Blackhole({
   const [scene, setScene] = useState<THREE.Object3D | null>(null);
   const spin = useRef(0);
   const group = useRef<THREE.Group>(null);
+  const colors = useSceneColors();
 
   /**
    * Loaded imperatively rather than through `useLoader`, which suspends: this is
@@ -81,13 +83,14 @@ export function Blackhole({
   }, [onReady]);
 
   /**
-   * Make the accretion self-lit at its own colours.
+   * Make the accretion self-lit, in the site's colours.
    *
-   * A white emissive multiplied by the surface's own base texture is the
-   * identity operation on hue: the disc keeps the export's reds, greens and
-   * bone-whites instead of being repainted in the site accent. The horizon, the
-   * lensing shell and the outer black skin are skipped - lifting them is what
-   * turns a black hole into a doughnut.
+   * Every surface is regraded through the palette (see `gradeToPalette`), so the
+   * export's reds and greens become bands of deep violet, accent and white-hot
+   * rather than being tinted into mud. The accretion then emits that graded
+   * texture: it sits out of reach of every lamp in the scene. The horizon, the
+   * lensing shell and the outer black skin are graded but not lit - lifting
+   * them is what turns a black hole into a doughnut.
    */
   useEffect(() => {
     if (!scene) return;
@@ -99,6 +102,10 @@ export function Blackhole({
       materials.forEach((material) => {
         const standard = material as THREE.MeshStandardMaterial;
         const name = standard.name ?? "";
+        gradeToPalette(standard, [colors.canvas, colors.accentSoft, colors.accent, colors.ink]);
+        // The horizon is the one thing in the frame that must stay the page's
+        // own black; graded, the lamps turned it into a grey dome.
+        if (name.includes("center")) standard.color.set(colors.canvas);
         if (name.includes("center") || name.includes("distortion") || name.includes("blackoutside")) {
           return;
         }
@@ -110,7 +117,7 @@ export function Blackhole({
         standard.needsUpdate = true;
       });
     });
-  }, [scene]);
+  }, [scene, colors]);
 
   /**
    * The blocked-out orientation, and the disc's own axis.

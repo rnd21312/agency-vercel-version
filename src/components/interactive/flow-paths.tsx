@@ -20,9 +20,11 @@ import { cn } from "@/lib/utils";
  * The labels are real text in the SVG, so the diagram reads as a list of steps
  * to a screen reader instead of as a picture of one.
  */
-const WIDTH = 980;
-const SPACING = 72;
-const SHIMMER = 16;
+const WIDTH = 800;
+const SPACING = 76;
+/** Where the source sits, and where the curves end and the labels begin. */
+const SOURCE_X = 150;
+const END_X = 400;
 
 export function FlowPaths({
   source,
@@ -59,31 +61,28 @@ export function FlowPaths({
   }, []);
 
   // Tight enough that four steps and the scene's own words share one viewport.
-  const height = 110 + steps.length * 62;
+  const height = 90 + steps.length * SPACING;
   const centreY = height / 2;
-  /**
-   * The source sits on the reading edge and the steps run away from it, so in
-   * Arabic the whole diagram is mirrored rather than translated - a flow that
-   * still runs left to right on a right-to-left page reads backwards.
-   */
-  const startX = rtl ? WIDTH - 150 : 150;
-  // Half the box: everything past it is label, and SVG text does not wrap.
-  const endX = rtl ? WIDTH - 470 : 470;
   const spread = ((steps.length - 1) * SPACING) / 2;
+  /**
+   * The diagram is laid out once, left to right, and mirrored for Arabic: the
+   * source sits on the reading edge and the steps run away from it. Every x -
+   * control points included - goes through `x()`, because mirroring only the
+   * end points turns each curve into a loop.
+   */
+  const x = (value: number) => (rtl ? WIDTH - value : value);
 
   const path = (index: number) => {
     const offset = index * SPACING - spread;
-    const c1x = startX + 120 * curvature;
     const c1y = centreY + offset * 0.2 * curvature;
-    const c2x = endX - 150 * curvature;
     const c2y = centreY + offset * 0.8 * curvature;
-    return `M ${startX},${centreY} C ${c1x},${c1y} ${c2x},${c2y} ${endX},${centreY + offset}`;
+    return `M ${x(SOURCE_X)},${centreY} C ${x(SOURCE_X + 120 * curvature)},${c1y} ${x(END_X - 150 * curvature)},${c2y} ${x(END_X)},${centreY + offset}`;
   };
 
   return (
     // Capped at its own width: scaled past 1:1 the labels grow with the box and
     // the diagram turns into a poster.
-    <div className={cn("mx-auto w-full max-w-[980px]", className)}>
+    <div className={cn("mx-auto w-full max-w-[800px]", className)}>
       {/*
         A phone gets the list, not the diagram.
 
@@ -110,7 +109,7 @@ export function FlowPaths({
       <svg
         ref={host}
         viewBox={`0 0 ${WIDTH} ${height}`}
-        className="hidden h-auto max-h-[46svh] w-full overflow-visible sm:block"
+        className="hidden h-auto max-h-[52svh] w-full overflow-visible sm:block"
         role="list"
         aria-label={source}
       >
@@ -124,6 +123,7 @@ export function FlowPaths({
               stroke="var(--line)"
               strokeWidth={1.5}
               strokeLinecap="round"
+              pathLength={100}
             />
             {/* The travelling light. One dash, one gap the length of the path,
                 and an offset that runs the dash from one end to the other. */}
@@ -133,7 +133,8 @@ export function FlowPaths({
               stroke="var(--accent)"
               strokeWidth={2.5}
               strokeLinecap="round"
-              strokeDasharray={`${SHIMMER} 2000`}
+              pathLength={100}
+              strokeDasharray="8 200"
               className={visible && !reducedMotion ? "flow-shimmer" : undefined}
               style={{
                 animationDuration: `${duration}s`,
@@ -142,25 +143,27 @@ export function FlowPaths({
               }}
             />
             <text
-              x={rtl ? endX - 22 : endX + 22}
+              x={x(END_X + 22)}
               y={centreY + index * SPACING - spread}
-              textAnchor={rtl ? "end" : "start"}
+              // `start` and `end` follow the inherited direction, so one anchor
+              // is correct in both languages: the label grows away from its curve.
+              textAnchor="start"
               dominantBaseline="middle"
-              className="fill-[var(--ink)] text-[15px] font-semibold"
+              className="fill-[var(--ink)] text-[20px] font-semibold"
             >
               {step}
             </text>
           </g>
         ))}
 
-        <circle cx={startX} cy={centreY} r={9} fill="var(--accent)" />
-        <circle cx={startX} cy={centreY} r={20} fill="none" stroke="var(--accent)" opacity={0.35} />
+        <circle cx={x(SOURCE_X)} cy={centreY} r={9} fill="var(--accent)" />
+        <circle cx={x(SOURCE_X)} cy={centreY} r={20} fill="none" stroke="var(--accent)" opacity={0.35} />
         <text
-          x={rtl ? startX + 30 : startX - 30}
+          x={x(SOURCE_X - 34)}
           y={centreY}
-          textAnchor={rtl ? "start" : "end"}
+          textAnchor="end"
           dominantBaseline="middle"
-          className="fill-[var(--muted)] text-[13px] font-semibold tracking-[.08em] uppercase"
+          className="fill-[var(--muted)] text-[16px] font-semibold tracking-[.08em] uppercase"
         >
           {source}
         </text>

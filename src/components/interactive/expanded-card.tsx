@@ -40,7 +40,7 @@ export function ExpandedCards({
       // Height is capped, not content-driven: this lives inside a panel exactly
       // one viewport tall, and a row that grows with its open card pushes the
       // scene's own words off the screen.
-      className={cn("flex flex-col gap-2 sm:gap-3 md:h-[22rem] md:flex-row", className)}
+      className={cn("flex flex-col gap-2 sm:gap-3 md:h-[min(28rem,56svh)] md:flex-row", className)}
       // Leaving the row closes nothing: the last card you looked at stays open,
       // so the row is never in a state with no content showing.
     >
@@ -53,9 +53,11 @@ export function ExpandedCards({
               "group relative overflow-hidden rounded-[var(--radius-pin-lg,32px)] border border-line bg-surface-2",
               "transition-[flex-grow,height] duration-[520ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
               active ? "md:grow-[3]" : "md:grow",
-              active ? "h-[15rem] sm:h-[17rem] md:h-auto" : "h-[4.5rem] md:h-auto",
+              // Basis 0 only in the row. In the phone's column the basis is the
+              // height, and a zero basis collapsed every card to its border.
+              "shrink-0 md:shrink md:basis-0",
+              active ? "h-[13rem] sm:h-[16rem] md:h-auto" : "h-[3.75rem] md:h-auto",
             )}
-            style={{ flexBasis: 0 }}
           >
             {item.image ? (
               <Image

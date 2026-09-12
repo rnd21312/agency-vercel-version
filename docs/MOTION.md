@@ -94,9 +94,12 @@ not a gallery.
   and radius. `hero-phases.ts` carries the full note.
 - The black hole ships as `KHR_materials_pbrSpecularGlossiness`, which three
   dropped: its materials are rewritten to metallic-roughness in the file itself.
-  Its colours are the export's own — the accretion is only made to *emit* its
-  base texture, because nothing in the scene lights an object a metre and a half
-  out. It also spins about its ring plane's own normal, which is 22 degrees off
+  Its textures are regraded into the site palette in the shader — brightness
+  kept, hue replaced by a ramp from black through the accents to white
+  (`gradeToPalette` in `theme-colors.ts`) — and the accretion *emits* the graded
+  result, because nothing in the scene lights an object a metre and a half out.
+  The range keeps the model's own colours and lighting; only a third of the
+  stars take the accent. It also spins about its ring plane's own normal, which is 22 degrees off
   any cardinal axis; spinning it about local Y tips the disc edge-on.
 - Both textures ship at source resolution, the range's at 8192px. That is ~270MB
   of texture memory: if a device ever loses the WebGL context here, the range's
@@ -183,4 +186,7 @@ Each port keeps the original's constants - they are copied, not re-tuned.
   the backdrop is pushed along its normals, so the rim bends the page and the
   middle stays clear. `backdrop-filter: url()` is Chromium-only; elsewhere the
   same pane falls back to blur, saturate and brightness with the same numbers.
+  The mobile menu (`layout/nav/menu-sheet.tsx`) is the same pane with the same
+  numbers. Its trigger is the bare **HamburgerMenu** icon (`ui/hamburger-icon.tsx`),
+  kept above the overlay so it is seen folding into the cross that closes it.
 

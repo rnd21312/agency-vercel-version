@@ -130,12 +130,13 @@ export function DeckScene({
 
       const landed = UNIT_INTRO + cards.length * UNIT_PER_CARD;
 
-      // The rule draws from the reading edge, so it runs the other way in
-      // Arabic without a second tween.
+      // The rule draws from the reading edge: a transform origin is physical,
+      // so Arabic has to ask for the right-hand end explicitly.
       if (rule) {
+        const edge = document.documentElement.dir === "rtl" ? "100% 50%" : "0% 50%";
         timeline.fromTo(
           rule,
-          { scaleX: 0, transformOrigin: "0% 50%" },
+          { scaleX: 0, transformOrigin: edge },
           { scaleX: 1, duration: UNIT_OUTRO * 0.4, ease: "power2.out" },
           landed,
         );

@@ -93,7 +93,12 @@ export function ClosingScene({
       if (rules.length > 0) {
         timeline.fromTo(
           rules,
-          { scaleX: 0, transformOrigin: "50% 50%" },
+          {
+            scaleX: 0,
+            // Out from the action: both ways in English, leftwards in Arabic,
+            // where the action sits at the right-hand end of a single rule.
+            transformOrigin: document.documentElement.dir === "rtl" ? "100% 50%" : "50% 50%",
+          },
           { scaleX: 1, duration: UNIT_SETTLE * 0.55, ease: "power2.out" },
           UNIT_ASSEMBLE * 0.95,
         );
@@ -112,11 +117,13 @@ export function ClosingScene({
   return (
     <SceneShell track={track} panel={panel} className="isolate">
       {backdrop}
-      <div className="relative z-10 text-center">
+      {/* Centred in English. In Arabic the whole close starts from the right
+          edge - the words, the copy, and the action at the head of its rule. */}
+      <div className="relative z-10 text-center rtl:text-right">
         <p data-eyebrow className="eyebrow text-accent">
           {eyebrow}
         </p>
-        <h2 className="display mx-auto mt-5 max-w-[16ch] text-balance">
+        <h2 className="display mx-auto mt-5 max-w-[16ch] text-balance rtl:mx-0">
           {/* The separating space lives between the spans, not inside them: a
               trailing space inside an inline-block collapses, and the words run
               together the moment a tween sets a transform on them. */}
@@ -129,11 +136,11 @@ export function ClosingScene({
             </span>
           ))}
         </h2>
-        <p data-body className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted">
+        <p data-body className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted rtl:mx-0">
           {body}
         </p>
-        <div className="mx-auto mt-10 flex max-w-md items-center gap-5">
-          <span data-rule aria-hidden className="h-px flex-1 bg-line" />
+        <div className="mx-auto mt-10 flex max-w-md items-center gap-5 rtl:mx-0">
+          <span data-rule aria-hidden className="h-px flex-1 bg-line rtl:hidden" />
           <span data-action className="shrink-0">
             {action}
           </span>

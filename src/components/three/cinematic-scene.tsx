@@ -86,16 +86,30 @@ function starSprite() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function Starfield({ count, still }: { count: number; still: boolean }) {
+function Starfield({
+  count,
+  still,
+  colors,
+}: {
+  count: number;
+  still: boolean;
+  colors: { ink: string; accentHover: string };
+}) {
   const points = useRef<THREE.Points>(null);
   const material = useRef<THREE.PointsMaterial>(null);
   const sprite = useMemo(() => starSprite(), []);
   const life = useRef(0);
 
-  const positions = useMemo(() => {
+  const [positions, tints] = useMemo(() => {
     const random = mulberry32(count);
     const array = new Float32Array(count * 3);
+    // White stars with a scattering of accent ones, so the sky is the site's
+    // rather than a planetarium's.
+    const tint = new Float32Array(count * 3);
+    const white = new THREE.Color(colors.ink);
+    const violet = new THREE.Color(colors.accentHover);
     for (let i = 0; i < count; i++) {
+      (random() < 0.35 ? violet : white).toArray(tint, i * 3);
       // Points inside a sphere shell so the field reads as depth, not a flat wall.
       const radius = 3 + random() * 16;
       const theta = random() * Math.PI * 2;
@@ -104,8 +118,8 @@ function Starfield({ count, still }: { count: number; still: boolean }) {
       array[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta);
       array[i * 3 + 2] = radius * Math.cos(phi);
     }
-    return array;
-  }, [count]);
+    return [array, tint];
+  }, [count, colors.ink, colors.accentHover]);
 
   useFrame((_, delta) => {
     if (!points.current || still) return;
@@ -123,10 +137,11 @@ function Starfield({ count, still }: { count: number; still: boolean }) {
     <points ref={points} position={[CAMERA_POS[0], CAMERA_POS[1], CAMERA_POS[2]]}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
+        <bufferAttribute attach="attributes-color" args={[tints, 3]} />
       </bufferGeometry>
       <pointsMaterial
         ref={material}
-        color="#ffffff"
+        vertexColors
         size={0.03}
         sizeAttenuation
         map={sprite}
@@ -302,8 +317,9 @@ export function CinematicScene({
     >
       {/* Moonlight carries the snow; the site accent comes in underneath it as
           a ground bounce and a low rim from the direction the disc rises, so the
-          rock belongs to this palette without the scene turning violet. See
-          `theme-colors.ts` for why these are tokens, not hex literals. */}
+          rock belongs to this palette without the scene turning violet. These
+          light the range at its own colours; the black hole emits and ignores
+          them. See `theme-colors.ts` for why these are tokens, not hex literals. */}
       <hemisphereLight args={[colors.ink, colors.accent, 0.55]} />
       {/* Rim from behind the ridge, where the black hole climbs through. */}
       <directionalLight
@@ -317,14 +333,12 @@ export function CinematicScene({
         intensity={1.7}
         color={colors.ink}
       />
-      {/* Stands in for the disc itself. Parked low and behind the range, where
-          the black hole rises through, so the rock is rim-lit from below in the
-          accent as the disc climbs past it. A light parented to the model would
-          also travel out of frame with it during the dive, taking the range's
-          only warm edge with it. */}
 
-
-      <Starfield count={mobile ? PARTICLE_COUNT_MOBILE : PARTICLE_COUNT_DESKTOP} still={still} />
+      <Starfield
+        count={mobile ? PARTICLE_COUNT_MOBILE : PARTICLE_COUNT_DESKTOP}
+        still={still}
+        colors={colors}
+      />
       <Blackhole progressRef={progressRef} still={still} onReady={reportReady} />
       <Mountain progressRef={progressRef} still={still} onReady={reportReady} />
       <CameraRig progressRef={progressRef} still={still} onParallax={onParallax} />
