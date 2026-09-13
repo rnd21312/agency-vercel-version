@@ -14,7 +14,9 @@ test.describe("cinematic hero", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/en");
 
-    const canvas = page.locator("canvas").first();
+    // The WebGL canvas specifically: the headline's particle canvas comes
+    // first in the DOM and is deliberately only as wide as the headline.
+    const canvas = page.locator("#home-cinematic-hero canvas[data-engine]");
     await expect(canvas).toBeAttached({ timeout: 20_000 });
 
     // Poll: the canvas is sized by a ResizeObserver a frame or two after mount.
@@ -103,6 +105,25 @@ test.describe("cinematic hero", () => {
     // Removed, not merely faded: a full-stage overlay left in the tree eats
     // every pointer event underneath it.
     await expect(loader).toHaveCount(0, { timeout: 40_000 });
+  });
+
+  test("the headline does not wait for a slow model download", async ({ page }) => {
+    // The deployed site's failure: ~35MB of models over a real connection kept
+    // "Entering Orbit" on screen until a 10s safety net fired. Hold every model
+    // request far past the grace period and the copy must still arrive.
+    await page.route("**/models/**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 25_000));
+      await route.continue().catch(() => {});
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/en");
+
+    await expect(page.locator(".hero-loader")).toHaveCount(0, { timeout: 8_000 });
+    const inner = page.locator("[data-hero-copy] > div");
+    await expect(inner).toHaveAttribute("data-hero-intro", "run");
+    await expect
+      .poll(() => inner.evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 5_000 })
+      .toBeGreaterThan(0.9);
   });
 
   test("restores the opening frame after scrolling down and back up", async ({ page }) => {

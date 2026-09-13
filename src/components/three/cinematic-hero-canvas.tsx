@@ -11,6 +11,16 @@ import { PHASE, span } from "./hero-phases";
 
 // Three.js is client-only (touches WebGL/`window` at import time), so it is
 // excluded from the server render entirely rather than hydrated.
+/**
+ * How long the headline waits for the range before it rises anyway.
+ *
+ * The range's texture alone is ~23MB. Locally that is instant; over a real
+ * connection it is tens of seconds, and a headline gated on it is a blank hero
+ * for all of that time. Past this, the copy runs and the range fades in behind
+ * it whenever it arrives - see `mountain.tsx`.
+ */
+const MODEL_GRACE_MS = 3500;
+
 const CinematicScene = dynamic(
   () => import("./cinematic-scene").then((mod) => mod.CinematicScene),
   { ssr: false },
@@ -74,15 +84,16 @@ export function CinematicHeroCanvas({
   }, [reducedMotion]);
 
   /**
-   * Safety net. `onReady` fires on load *and* on load failure, but nothing
-   * fires if the scene chunk itself never arrives - and the copy above is
-   * already hidden by then. A headline that can only appear if a 14MB download
-   * succeeds is not an acceptable failure mode, so the opening runs regardless
-   * after a beat.
+   * Grace period, not just a safety net. `onReady` fires on load *and* on load
+   * failure, but a slow download fires neither for a long time, and nothing
+   * fires if the scene chunk itself never arrives - while the copy is already
+   * hidden. A headline that can only appear once a large download finishes is
+   * not an acceptable failure mode, so the opening runs after a short beat
+   * regardless.
    */
   useEffect(() => {
     if (reducedMotion || ready) return;
-    const timer = window.setTimeout(() => setReady(true), 10000);
+    const timer = window.setTimeout(() => setReady(true), MODEL_GRACE_MS);
     return () => window.clearTimeout(timer);
   }, [ready, reducedMotion]);
 

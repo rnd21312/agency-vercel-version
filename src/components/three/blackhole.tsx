@@ -41,11 +41,9 @@ const SPIN = 0.05;
 export function Blackhole({
   progressRef,
   still = false,
-  onReady,
 }: {
   progressRef: React.RefObject<number>;
   still?: boolean;
-  onReady?: () => void;
 }) {
   const [scene, setScene] = useState<THREE.Object3D | null>(null);
   const spin = useRef(0);
@@ -66,21 +64,18 @@ export function Blackhole({
       (gltf) => {
         if (cancelled) return;
         setScene(gltf.scene);
-        onReady?.();
       },
       undefined,
       (error) => {
+        // The opening does not wait on the black hole - see `cinematic-scene.tsx`.
         console.warn("Blackhole: failed to load /models/blackhole/scene.gltf", error);
-        // Report ready regardless: a loader overlay that never lifts because one
-        // asset 404'd is a broken page, not a careful one.
-        onReady?.();
       },
     );
 
     return () => {
       cancelled = true;
     };
-  }, [onReady]);
+  }, []);
 
   /**
    * Make the accretion self-lit, in the site's colours.

@@ -286,7 +286,7 @@ export function CinematicScene({
   progressRef: React.RefObject<number>;
   /** Reduced motion: everything mounts, nothing animates. */
   still?: boolean;
-  /** Fired once both models have resolved (or failed), to lift the loader. */
+  /** Fired once the range has resolved (or failed), to lift the loader. */
   onReady?: () => void;
   /** Screen offset of the copy's world anchor, so the DOM copy can follow it. */
   onParallax?: (x: number, y: number) => void;
@@ -298,12 +298,15 @@ export function CinematicScene({
     typeof window === "undefined" ? 1 : Math.min(window.devicePixelRatio, mobile ? 1.25 : 1.75);
   const colors = useSceneColors();
 
-  // Both models report in; the overlay lifts on the second one, never the first.
-  const loaded = useRef(0);
-  const reportReady = useCallback(() => {
-    loaded.current += 1;
-    if (loaded.current >= 2) onReady?.();
-  }, [onReady]);
+  /*
+   * Only the range lifts the loader.
+   *
+   * The opening frame is the range and the sky; the black hole is parked below
+   * the ridge until the reader scrolls, so nobody can see whether it has loaded.
+   * Waiting for both made the hero hostage to ~35MB it does not show - on the
+   * deployed site the loader sat on "Entering Orbit" until the safety net fired.
+   */
+  const reportReady = useCallback(() => onReady?.(), [onReady]);
 
   return (
     <Canvas
@@ -339,7 +342,7 @@ export function CinematicScene({
         still={still}
         colors={colors}
       />
-      <Blackhole progressRef={progressRef} still={still} onReady={reportReady} />
+      <Blackhole progressRef={progressRef} still={still} />
       <Mountain progressRef={progressRef} still={still} onReady={reportReady} />
       <CameraRig progressRef={progressRef} still={still} onParallax={onParallax} />
     </Canvas>

@@ -25,6 +25,12 @@ import { MOUNTAIN_POS, MOUNTAIN_QUAT, PHASE, easeInOut, span } from "./hero-phas
 
 /** How far the range drops as it leaves, in world units. */
 const EXIT_DROP = 0.35;
+/**
+ * Seconds the range takes to fade in once it has loaded. On a slow connection
+ * it arrives after the headline has already risen, and popping ~23MB of rock
+ * into a composed frame reads as a glitch rather than an entrance.
+ */
+const ARRIVAL = 1.4;
 
 export function Mountain({
   progressRef,
@@ -38,6 +44,7 @@ export function Mountain({
   const [scene, setScene] = useState<THREE.Object3D | null>(null);
   const group = useRef<THREE.Group>(null);
   const materials = useRef<THREE.Material[]>([]);
+  const arrival = useRef(0);
 
   /**
    * Loaded here rather than through `useLoader`, which suspends: the hero would
@@ -86,9 +93,11 @@ export function Mountain({
     };
   }, [onReady]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const node = group.current;
     if (!node) return;
+
+    arrival.current = still ? 1 : Math.min(1, arrival.current + delta / ARRIVAL);
 
     const progress = still ? 0 : (progressRef.current ?? 0);
     const exit = easeInOut(span(progress, PHASE.holdEnd, PHASE.mountainOut));
@@ -99,7 +108,7 @@ export function Mountain({
       MOUNTAIN_POS[2],
     );
 
-    const opacity = 1 - exit;
+    const opacity = (1 - exit) * easeInOut(arrival.current);
     node.visible = opacity > 0.01;
     materials.current.forEach((material) => {
       material.opacity = opacity;
