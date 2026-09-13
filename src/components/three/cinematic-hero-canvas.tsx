@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,18 +12,21 @@ import { PHASE, span } from "./hero-phases";
 
 // Three.js is client-only (touches WebGL/`window` at import time), so it is
 // excluded from the server render entirely rather than hydrated.
-/**
- * How long the headline waits for the range before it rises anyway.
- *
- * The range's texture alone is ~23MB. Locally that is instant; over a real
- * connection it is tens of seconds, and a headline gated on it is a blank hero
- * for all of that time. Past this, the copy runs and the range fades in behind
- * it whenever it arrives - see `mountain.tsx`.
- */
-const MODEL_GRACE_MS = 3500;
-
+//
+// If the chunk itself fails to arrive there is no scene to report ready, and
+// the loader below has no timer - so the failure reports ready instead of
+// leaving the page covered for good.
 const CinematicScene = dynamic(
-  () => import("./cinematic-scene").then((mod) => mod.CinematicScene),
+  () =>
+    import("./cinematic-scene")
+      .then((mod) => mod.CinematicScene)
+      .catch((error) => {
+        console.warn("CinematicScene: failed to load the scene chunk", error);
+        return function SceneUnavailable({ onReady }: { onReady?: () => void }) {
+          useEffect(() => onReady?.(), [onReady]);
+          return null;
+        };
+      }),
   { ssr: false },
 );
 
@@ -68,10 +72,18 @@ export function CinematicHeroCanvas({
   const copyInner = useRef<HTMLDivElement>(null);
   const fade = useRef<HTMLDivElement>(null);
   const sky = useRef<HTMLDivElement>(null);
-  const [ready, setReady] = useState(false);
+  const [modelsReady, setModelsReady] = useState(false);
+  const pageReady = usePageLoaded();
+  /**
+   * The whole page, not just the scene: both models drawn (see `mountain.tsx`
+   * and `blackhole.tsx`), and the document's own load - images, stylesheets -
+   * and its webfonts finished. No timer. The loader is the promise that what is
+   * under it is complete, and a timer is exactly how it used to lift early.
+   */
+  const ready = modelsReady && pageReady;
   const reducedMotion = usePrefersReducedMotion();
 
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => setModelsReady(true), []);
   const parallaxHome = useRef<{ x: number | null; y: number | null }>({ x: null, y: null });
 
   useEffect(() => {
@@ -82,20 +94,6 @@ export function CinematicHeroCanvas({
     // headline at its resting place instead of an empty stage.
     node.dataset.heroIntro = "armed";
   }, [reducedMotion]);
-
-  /**
-   * Grace period, not just a safety net. `onReady` fires on load *and* on load
-   * failure, but a slow download fires neither for a long time, and nothing
-   * fires if the scene chunk itself never arrives - while the copy is already
-   * hidden. A headline that can only appear once a large download finishes is
-   * not an acceptable failure mode, so the opening runs after a short beat
-   * regardless.
-   */
-  useEffect(() => {
-    if (reducedMotion || ready) return;
-    const timer = window.setTimeout(() => setReady(true), MODEL_GRACE_MS);
-    return () => window.clearTimeout(timer);
-  }, [ready, reducedMotion]);
 
   /**
    * The opening. Nothing moves until the models are on screen, because a
@@ -243,27 +241,81 @@ export function CinematicHeroCanvas({
         className="pointer-events-none absolute inset-0 z-30 bg-canvas opacity-0"
       />
 
-      {/* Layer 4: the wait. */}
-      <ModelLoader label={loadingLabel} done={ready || reducedMotion} />
+      {/* Layer 4: the wait. Only JavaScript can ever lift it, so without
+          JavaScript it never shows and the page reads as an ordinary one. */}
+      <noscript>
+        <style>
+          {".hero-loader{display:none!important}.pin-header,[data-bottom-nav]{visibility:visible!important}"}
+        </style>
+      </noscript>
+      <ModelLoader label={loadingLabel} done={ready} />
     </div>
   );
 }
 
 /**
- * Cover for the model download.
+ * True once the document has fired `load` and its webfonts are in.
  *
- * ~30MB of glTF and textures is several seconds on anything but a good
- * connection, and an empty black rectangle for that long reads as a broken
- * page. It covers the stage until both models have resolved *or failed* - a
- * loader that can only be dismissed by success is a way to ship a permanently
- * blocked page - and then fades out rather than cutting.
+ * Read in an effect, not during render: the server has no document, and the
+ * loader is server-rendered so it covers the page from the very first paint.
+ */
+function usePageLoaded() {
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const finish = () => {
+      const fonts = document.fonts?.ready ?? Promise.resolve();
+      fonts.then(() => !cancelled && setLoaded(true)).catch(() => !cancelled && setLoaded(true));
+    };
+    if (document.readyState === "complete") finish();
+    else window.addEventListener("load", finish, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", finish);
+    };
+  }, []);
+  return loaded;
+}
+
+/**
+ * The loading screen.
+ *
+ * Full screen and above everything - the header and the bottom bar included -
+ * and the page does not scroll under it, because a reader who can scroll past a
+ * loader has been shown a page that is not ready. It stays until the whole page
+ * is: both models downloaded, uploaded to the GPU and drawn, and the document
+ * loaded. A model that fails to load counts as done - a loader that can only be
+ * dismissed by success is a permanently blocked page - but a slow one does not.
+ *
+ * Portalled to the theme root once mounted. Rendered in place it sits inside the
+ * page's own stacking contexts (the section wrapper, the route transition), and
+ * no z-index gets it above the header from in there. Before hydration there is
+ * no portal, so the server renders it in place and `data-inline` hides the site
+ * chrome instead (`08-motion-interactions.css`): full screen from the first
+ * paint either way. It fades out rather than cutting, and leaves the tree.
  *
  * Deliberately not a percentage. The two loaders report progress against
- * separate totals and neither knows about the other, so any number shown here
- * would be a number that jumps backwards.
+ * separate totals that grow as each glTF discovers its own files, so any number
+ * shown here would be a number that jumps backwards.
  */
+const noSubscribe = () => () => {};
+
 function ModelLoader({ label, done }: { label: string; done: boolean }) {
   const [gone, setGone] = useState(false);
+  // The server says "not mounted", the browser says "mounted": hydration uses
+  // the server's answer, then re-renders into the portal.
+  const mounted = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const host = mounted ? document.querySelector<HTMLElement>(".pin-theme") : null;
+
+  useEffect(() => {
+    if (done) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = previous;
+    };
+  }, [done]);
 
   useEffect(() => {
     if (!done) return;
@@ -274,12 +326,16 @@ function ModelLoader({ label, done }: { label: string; done: boolean }) {
 
   if (gone) return null;
 
-  return (
+  const screen = (
     <div
-      className="hero-loader absolute inset-0 z-40 grid place-items-center bg-canvas"
+      className={`hero-loader inset-0 grid place-items-center bg-canvas ${
+        host ? "fixed z-[100]" : "absolute z-40"
+      }`}
+      data-inline={host ? undefined : "true"}
       data-done={done ? "true" : undefined}
       role="status"
       aria-live="polite"
+      aria-busy={!done}
     >
       {/* One grid cell, both layers stacked in it: the ring is the thing being
           centred, and a column with a caption under it centres the pair - which
@@ -292,4 +348,6 @@ function ModelLoader({ label, done }: { label: string; done: boolean }) {
       <p className="eyebrow col-start-1 row-start-1 mt-[280px] text-muted">{label}</p>
     </div>
   );
+
+  return host ? createPortal(screen, host) : screen;
 }

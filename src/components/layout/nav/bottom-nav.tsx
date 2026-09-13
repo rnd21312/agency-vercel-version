@@ -60,7 +60,10 @@ export function BottomNav({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <div className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 lg:hidden">
+    <div
+      data-bottom-nav
+      className="safe-bottom pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-3 pb-3 lg:hidden"
+    >
       <nav
         aria-label={t.mobilePrimary}
         className="pointer-events-auto relative isolate flex w-full max-w-[420px] items-center gap-1 rounded-full border border-[color-mix(in_oklab,var(--ink)_18%,transparent)] p-1.5 shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)]"

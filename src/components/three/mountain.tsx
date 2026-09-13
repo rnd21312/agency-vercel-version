@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 import { MOUNTAIN_POS, MOUNTAIN_QUAT, PHASE, easeInOut, span } from "./hero-phases";
+import { uploadToGpu } from "./upload-to-gpu";
 
 /**
  * The range.
@@ -25,12 +26,6 @@ import { MOUNTAIN_POS, MOUNTAIN_QUAT, PHASE, easeInOut, span } from "./hero-phas
 
 /** How far the range drops as it leaves, in world units. */
 const EXIT_DROP = 0.35;
-/**
- * Seconds the range takes to fade in once it has loaded. On a slow connection
- * it arrives after the headline has already risen, and popping ~23MB of rock
- * into a composed frame reads as a glitch rather than an entrance.
- */
-const ARRIVAL = 1.4;
 
 export function Mountain({
   progressRef,
@@ -44,7 +39,11 @@ export function Mountain({
   const [scene, setScene] = useState<THREE.Object3D | null>(null);
   const group = useRef<THREE.Group>(null);
   const materials = useRef<THREE.Material[]>([]);
-  const arrival = useRef(0);
+  /** Frames drawn with the range in them; ready is reported after the first. */
+  const drawn = useRef(0);
+  const gl = useThree((state) => state.gl);
+  const camera = useThree((state) => state.camera);
+  const root = useThree((state) => state.scene);
 
   /**
    * Loaded here rather than through `useLoader`, which suspends: the hero would
@@ -76,8 +75,13 @@ export function Mountain({
         });
         materials.current = collected;
 
-        setScene(gltf.scene);
-        onReady?.();
+        // Mounted only once it is on the GPU; ready is reported from the frame
+        // loop, once it has actually been drawn - see `upload-to-gpu.ts`.
+        uploadToGpu(gltf.scene, gl, camera, root)
+          .catch((error) => console.warn("Mountain: GPU upload failed", error))
+          .finally(() => {
+            if (!cancelled) setScene(gltf.scene);
+          });
       },
       undefined,
       (error) => {
@@ -91,13 +95,16 @@ export function Mountain({
     return () => {
       cancelled = true;
     };
-  }, [onReady]);
+  }, [onReady, gl, camera, root]);
 
-  useFrame((_, delta) => {
+  useFrame(() => {
     const node = group.current;
     if (!node) return;
 
-    arrival.current = still ? 1 : Math.min(1, arrival.current + delta / ARRIVAL);
+    // This runs before the frame is drawn, so the second call is the first one
+    // after the range has actually been on screen.
+    drawn.current += 1;
+    if (drawn.current === 2) onReady?.();
 
     const progress = still ? 0 : (progressRef.current ?? 0);
     const exit = easeInOut(span(progress, PHASE.holdEnd, PHASE.mountainOut));
@@ -108,7 +115,7 @@ export function Mountain({
       MOUNTAIN_POS[2],
     );
 
-    const opacity = (1 - exit) * easeInOut(arrival.current);
+    const opacity = 1 - exit;
     node.visible = opacity > 0.01;
     materials.current.forEach((material) => {
       material.opacity = opacity;

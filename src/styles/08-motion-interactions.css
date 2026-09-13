@@ -136,6 +136,13 @@
   opacity: 0;
 }
 
+/* Before hydration the loading screen is rendered in place, under the site
+   chrome's stacking order, so the chrome steps aside for it instead. After
+   hydration it is portalled above everything and this no longer matches. */
+.pin-theme:has(.hero-loader[data-inline]:not([data-done])) :is(.pin-header, [data-bottom-nav]) {
+  visibility: hidden;
+}
+
 /* Glass surface.
 
    Translucency plus a backdrop blur, over the page rather than over an opaque

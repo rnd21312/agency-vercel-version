@@ -107,23 +107,40 @@ test.describe("cinematic hero", () => {
     await expect(loader).toHaveCount(0, { timeout: 40_000 });
   });
 
-  test("the headline does not wait for a slow model download", async ({ page }) => {
-    // The deployed site's failure: ~35MB of models over a real connection kept
-    // "Entering Orbit" on screen until a 10s safety net fired. Hold every model
-    // request far past the grace period and the copy must still arrive.
+  test("the loading screen covers the page until every model is in", async ({ page }) => {
+    // The deployed site's failure: over a real connection the loader lifted on a
+    // timer while ~35MB of models were still downloading, uncovering a half-built
+    // page. Hold every model file back and the loader must hold with it.
+    let lastModelFinished = 0;
     await page.route("**/models/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 25_000));
+      await new Promise((resolve) => setTimeout(resolve, 6_000));
       await route.continue().catch(() => {});
+    });
+    page.on("requestfinished", (request) => {
+      if (request.url().includes("/models/")) lastModelFinished = Date.now();
     });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/en");
 
-    await expect(page.locator(".hero-loader")).toHaveCount(0, { timeout: 8_000 });
-    const inner = page.locator("[data-hero-copy] > div");
-    await expect(inner).toHaveAttribute("data-hero-intro", "run");
-    await expect
-      .poll(() => inner.evaluate((node) => Number(getComputedStyle(node).opacity)), { timeout: 5_000 })
-      .toBeGreaterThan(0.9);
+    const loader = page.locator(".hero-loader");
+    await page.waitForTimeout(4_000);
+    await expect(loader).toBeVisible();
+    // Full screen and on top: the header underneath is covered, and the page
+    // does not scroll behind it.
+    const onTop = await page.evaluate(() =>
+      Boolean(document.elementFromPoint(40, 30)?.closest(".hero-loader")),
+    );
+    expect(onTop).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+
+    await expect(loader).toHaveAttribute("data-done", "true", { timeout: 60_000 });
+    const liftedAt = Date.now();
+    expect(lastModelFinished).toBeGreaterThan(0);
+    expect(liftedAt).toBeGreaterThanOrEqual(lastModelFinished);
+
+    await expect(loader).toHaveCount(0);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+    await expect(page.locator("[data-hero-copy] > div")).toHaveAttribute("data-hero-intro", "run");
   });
 
   test("restores the opening frame after scrolling down and back up", async ({ page }) => {
